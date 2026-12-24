@@ -2,9 +2,11 @@
 // Liga o servidor escondido, abre o navegador e termina assim que a página carrega.
 const fs = require('node:fs');
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const config = require('./lib/config');
+const { versaoDoCodigo } = require('./lib/versao');
 
 const porta = Number(process.env.PORTA) || config.PORTA;
 const url = `http://127.0.0.1:${porta}`;
@@ -14,17 +16,46 @@ function abrirNavegador() {
   spawn('explorer.exe', [url], { shell: false, stdio: 'ignore', detached: true }).unref();
 }
 
-// Confere se quem já usa a porta é mesmo o avaliador.
-function jaAberto() {
+// Lê a página de quem usa a porta. Devolve null se não for o avaliador.
+function lerAberto() {
   return new Promise((resolver) => {
     const pedido = http.get(url, { timeout: 3000 }, (r) => {
       let texto = '';
       r.setEncoding('utf8');
       r.on('data', (p) => { if (texto.length < 20000) texto += p; });
-      r.on('end', () => resolver(texto.includes('<title>Avaliador de plugins</title>')));
+      r.on('end', () => {
+        if (!texto.includes('<title>Avaliador de plugins</title>')) return resolver(null);
+        const meta = (nome) => (new RegExp(`name="${nome}" content="([^"]*)"`).exec(texto) || [])[1] || '';
+        return resolver({ token: meta('token'), versao: meta('versao') });
+      });
     });
     pedido.on('timeout', () => pedido.destroy());
-    pedido.on('error', () => resolver(false));
+    pedido.on('error', () => resolver(null));
+  });
+}
+
+// Desliga a versão antiga e espera ela sair. Devolve false se houver uma avaliação em andamento.
+async function trocarVersao(token) {
+  const r = await fetch(`${url}/api/desligar`, {
+    method: 'POST', headers: { Origin: url, 'X-Token': token, 'Content-Type': 'application/json' }, body: JSON.stringify({ agora: true }),
+  });
+  if (!r.ok) return false;
+  const { esperaMs = 0 } = await r.json();
+  if (esperaMs > 1000) console.log('Trocando pela versão nova. Só desta vez, pode levar até 5 minutos. Não feche esta janela.');
+  const fim = Date.now() + esperaMs + 10000;
+  while (Date.now() < fim) {
+    await new Promise((ok) => setTimeout(ok, 300));
+    if (!(await portaOcupada())) return true;
+  }
+  return falhar('A versão antiga não desligou. Reinicie o computador e abra o iniciar.cmd de novo.');
+}
+
+// Só testa a conexão, sem abrir a página.
+function portaOcupada() {
+  return new Promise((resolver) => {
+    const s = net.connect(porta, '127.0.0.1');
+    s.on('connect', () => { s.destroy(); resolver(true); });
+    s.on('error', () => resolver(false));
   });
 }
 
@@ -34,7 +65,9 @@ function falhar(mensagem) {
 }
 
 async function iniciar() {
-  if (await jaAberto()) {
+  const aberto = await lerAberto();
+  // Com uma avaliação em andamento, a versão antiga continua até terminar.
+  if (aberto && (aberto.versao === versaoDoCodigo(__dirname) || !(await trocarVersao(aberto.token)))) {
     abrirNavegador();
     return;
   }
@@ -62,4 +95,4 @@ async function iniciar() {
   filho.on('exit', () => falhar(`O avaliador não conseguiu ligar.\n${fs.readFileSync(registro, 'utf8').slice(0, 1000)}`));
 }
 
-iniciar();
+iniciar().catch((e) => falhar(`Não foi possível ligar o avaliador: ${e.message}`));

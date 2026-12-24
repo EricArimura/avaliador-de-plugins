@@ -14,6 +14,7 @@ const { localizar } = require('./lib/processos');
 const { motivosDeBloqueio, estimativa } = require('./lib/testeAB');
 const { montarPassos } = require('./lib/instalacao');
 const { montarResumo } = require('./lib/resumo');
+const { versaoDoCodigo } = require('./lib/versao');
 
 const PUBLICOS = {
   '/': ['index.html', 'text/html'],
@@ -21,6 +22,10 @@ const PUBLICOS = {
   '/ilustracoes.js': ['ilustracoes.js', 'text/javascript'],
   '/estilo.css': ['estilo.css', 'text/css'],
 };
+
+// A página fica na memória junto com o código do servidor: os dois são sempre da mesma versão.
+const VERSAO = versaoDoCodigo(config.RAIZ);
+const PAGINAS = Object.fromEntries(Object.values(PUBLICOS).map(([arquivo]) => [arquivo, fs.readFileSync(path.join(config.RAIZ, 'publico', arquivo), 'utf8')]));
 
 class Erro extends Error {
   constructor(status, mensagem) { super(mensagem); this.status = status; }
@@ -139,12 +144,14 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     }
     if (metodo === 'POST' && caminho === '/api/escolher') return { trabalho: servicos.escolher((await lerCorpo(pedido)).indice) };
     if (metodo === 'POST' && caminho === '/api/desligar') {
-      const { confirmado } = await lerCorpo(pedido);
+      const { confirmado, agora } = await lerCorpo(pedido);
       if (trabalhando() && confirmado !== true) throw new Erro(409, 'Há uma avaliação em andamento.');
       servicos.cancelar();
       ligarDeNovo();
-      espera = setTimeout(aoDesligar, tempoEspera);
-      return { esperaMs: tempoEspera };
+      // "agora" é usado pelo iniciar.js para trocar uma versão antiga pela nova.
+      const esperaMs = agora === true ? 0 : tempoEspera;
+      espera = setTimeout(aoDesligar, esperaMs);
+      return { esperaMs };
     }
     if (metodo === 'POST' && caminho === '/api/ligar') {
       ligarDeNovo();
@@ -199,8 +206,8 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
       ultimoContato = Date.now();
       if (pedido.method === 'GET' && Object.hasOwn(PUBLICOS, caminho)) {
         const [arquivo, tipo] = PUBLICOS[caminho];
-        let conteudo = fs.readFileSync(path.join(config.RAIZ, 'publico', arquivo), 'utf8');
-        if (arquivo === 'index.html') conteudo = conteudo.replace('__TOKEN__', token);
+        let conteudo = PAGINAS[arquivo];
+        if (arquivo === 'index.html') conteudo = conteudo.replace('__TOKEN__', token).replace('__VERSAO__', VERSAO);
         if (arquivo === 'app.js') {
           ligarDeNovo(); // abrir a página de novo também cancela o desligamento
           resposta.on('finish', aoAbrirPagina);
