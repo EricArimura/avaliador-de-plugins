@@ -52,7 +52,7 @@ async function api(caminho, metodo = 'GET', corpo) {
       body: corpo ? JSON.stringify(corpo) : undefined,
     });
   } catch {
-    throw new Error('Não foi possível falar com o app. Ele continua aberto no computador?');
+    throw new Error('O app está desligado. Abra o iniciar.cmd de novo e recarregue esta página.');
   }
   const dados = await resposta.json().catch(() => ({}));
   if (!resposta.ok) throw new Error(dados.erro || 'Algo deu errado.');
@@ -646,5 +646,21 @@ async function mostrarRelatorio(id, subir = true) {
     secaoPergunta(r));
   window.scrollTo(0, subir ? 0 : rolagem);
 }
+
+/* ---------- ligar e desligar ---------- */
+
+const contato = setInterval(() => { api('/api/estado').catch(() => {}); }, 60000); // mostra ao app que a página está aberta
+
+document.getElementById('desligar').addEventListener('click', tentar(async () => {
+  const { trabalho: t } = await api('/api/estado');
+  const rodando = Boolean(t && t.estado === 'rodando');
+  if (rodando && !window.confirm('Há uma avaliação em andamento. Desligar agora cancela essa avaliação. Desligar mesmo assim?')) return;
+  await api('/api/desligar', 'POST', { confirmado: rodando });
+  clearInterval(contato);
+  clearTimeout(relogio);
+  if (janela.open) janela.close();
+  document.querySelector('.topo').hidden = true;
+  tela.replaceChildren(h('h2', null, 'App desligado'), h('p', null, 'Pode fechar esta aba. Seus relatórios estão salvos. Para usar de novo, abra o iniciar.cmd.'));
+}));
 
 tentar(mostrarAvaliar)();

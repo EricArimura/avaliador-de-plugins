@@ -2,7 +2,6 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
 const config = require('./lib/config');
 const { CABECALHOS, novoToken, conferirPedido } = require('./lib/seguranca');
 const { criarDados } = require('./lib/dados');
@@ -48,10 +47,12 @@ function lerCorpo(pedido) {
   });
 }
 
-function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas, versao = versaoClaude, catalogoAtual = entradaAtual } = {}) {
+function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas, aoAbrirPagina = () => {}, aoDesligar = () => {}, versao = versaoClaude, catalogoAtual = entradaAtual } = {}) {
   const dados = criarDados(pastaDados);
   const servicos = trabalhos || criarTrabalhos(dados);
   let candidatos = [];
+  let ultimoContato = Date.now();
+  const trabalhando = () => (servicos.estado() || {}).estado === 'rodando';
   let versaoGuardada;
   const doCatalogo = new Map(); // consulta guardada por 5 minutos
   const consultarCatalogo = async (nome) => {
@@ -129,6 +130,12 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
       return { trabalho: servicos.iniciarAnalise(origem) };
     }
     if (metodo === 'POST' && caminho === '/api/escolher') return { trabalho: servicos.escolher((await lerCorpo(pedido)).indice) };
+    if (metodo === 'POST' && caminho === '/api/desligar') {
+      const { confirmado } = await lerCorpo(pedido);
+      if (trabalhando() && confirmado !== true) throw new Erro(409, 'Há uma avaliação em andamento.');
+      setTimeout(aoDesligar, 200); // dá tempo de responder à página
+      return { desligando: true };
+    }
     if (metodo === 'POST' && caminho === '/api/cancelar') return { trabalho: servicos.cancelar() };
 
     const m = /^\/api\/relatorios\/([a-z0-9-]{8,40})(\/teste|\/decisao|\/copia|\/reavaliar)?$/.exec(caminho);
@@ -172,10 +179,12 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
       const caminho = pedido.url.split('?')[0];
       const recusa = conferirPedido({ metodo: pedido.method, caminho, cabecalhos: pedido.headers }, { porta: servidor.address().port, token });
       if (recusa) throw new Erro(403, recusa);
+      ultimoContato = Date.now();
       if (pedido.method === 'GET' && Object.hasOwn(PUBLICOS, caminho)) {
         const [arquivo, tipo] = PUBLICOS[caminho];
         let conteudo = fs.readFileSync(path.join(config.RAIZ, 'publico', arquivo), 'utf8');
         if (arquivo === 'index.html') conteudo = conteudo.replace('__TOKEN__', token);
+        if (arquivo === 'app.js') resposta.on('finish', aoAbrirPagina);
         return responder(200, tipo, conteudo);
       }
       return responder(200, 'application/json', JSON.stringify(await api(pedido.method, caminho, pedido)));
@@ -191,37 +200,29 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     servidor.once('error', rejeitar);
     servidor.listen(porta, '127.0.0.1', () => resolver(servidor.address().port));
   });
+  servidor.ocioso = (agora = Date.now()) => !trabalhando() && agora - ultimoContato > config.TEMPO_OCIOSO;
   servidor.encerrarTrabalho = () => servicos.cancelar();
   return servidor;
 }
 
-function abrirNavegador(url) {
-  if (process.platform !== 'win32') return;
-  spawn('explorer.exe', [url], { shell: false, stdio: 'ignore', detached: true }).unref();
-}
-
 if (require.main === module) {
   const porta = Number(process.env.PORTA) || config.PORTA;
-  const url = `http://127.0.0.1:${porta}`;
-  const abrir = process.argv.includes('--abrir');
-  const servidor = criarServidor({ porta });
+  // Avisa o iniciar.js, quando foi ele que ligou o servidor.
+  const contar = (m) => { if (process.connected) process.send(m, () => {}); };
+  const desligar = () => {
+    servidor.encerrarTrabalho();
+    setTimeout(() => process.exit(0), 800);
+  };
+  const servidor = criarServidor({ porta, aoAbrirPagina: () => contar('pagina'), aoDesligar: desligar });
   servidor.listenLocal().then(() => {
-    console.log(`Avaliador aberto em ${url}`);
-    console.log('Para desligar, aperte Ctrl+C ou feche esta janela.');
-    if (abrir) abrirNavegador(url);
+    console.log(`Avaliador aberto em http://127.0.0.1:${porta}`);
+    setInterval(() => { if (servidor.ocioso()) desligar(); }, 60000);
+    contar('pronto');
   }).catch((e) => {
-    if (e.code === 'EADDRINUSE') {
-      console.error(`A porta ${porta} já está em uso. O avaliador talvez já esteja aberto em ${url}`);
-      if (abrir) abrirNavegador(url);
-    } else console.error(e.message);
-    process.exitCode = 1;
+    console.error(e.code === 'EADDRINUSE' ? `A porta ${porta} já está em uso por outro programa.` : e.message);
+    process.exit(1);
   });
-  for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-    process.on(sinal, () => {
-      servidor.encerrarTrabalho();
-      setTimeout(() => process.exit(0), 800);
-    });
-  }
+  for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sinal, desligar);
 }
 
 module.exports = { criarServidor };

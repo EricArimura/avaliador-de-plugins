@@ -25,7 +25,7 @@ Não é preciso instalar pacotes do Node: o app não usa nenhum.
 
 ## Como abrir
 
-No Windows, dê um duplo clique em `iniciar.cmd`. O navegador abre em `http://127.0.0.1:4317`. Deixe a janela preta aberta enquanto usa e feche-a para desligar.
+No Windows, dê um duplo clique em `iniciar.cmd`. O navegador abre em `http://127.0.0.1:4317`. A janela preta fecha sozinha e o app continua ligado, escondido. Para desligar, use o botão **Desligar o app**, no alto da página. Se você só fechar a aba, ele se desliga sozinho depois de 30 minutos, quando não há avaliação em andamento.
 
 Também dá para abrir pelo terminal, dentro da pasta do projeto:
 
@@ -85,7 +85,7 @@ O botão "Apagar cópia baixada" remove as cópias e as pastas de teste daquele 
 
 - O teste prático segue as instruções do item de verdade. As proteções reduzem o risco, mas não acabam com ele.
 - Ao instalar, o app fixa a versão analisada quando o Claude Code permite (2.1.324 ou mais novo). No marketplace oficial não dá: o app avisa quando a versão mudou.
-- Depois de atualizar o app, feche a janela dele e abra de novo.
+- Depois de atualizar o app, clique em **Desligar o app** e abra o `iniciar.cmd` de novo.
 - A auditoria e o SkillSpector podem errar. O veredito ajuda, mas não garante segurança.
 - São só 2 rodadas de cada; o resultado pode variar.
 - O app aceita apenas endereços do `github.com`, e somente ramos cujo nome não tem `/`.

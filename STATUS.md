@@ -4,7 +4,7 @@
 
 ## Feito
 - Plano técnico, regras de segurança e regras do veredito (2026-12-24).
-- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 61 testes passando (`npm test`).
+- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 62 testes passando (`npm test`).
 - Melhorias de segurança: teste só para itens de texto, rodadas sem Bash/rede/pasta de usuário, verificações fixas, "Análise incompleta", instalação na versão analisada, skill falsa de teste.
 - Verificado de verdade: busca por nome, download do napkin, SkillSpector, uma chamada mínima ao `claude -p`.
 - Só com simulador: auditoria completa, teste A/B, julgamento. Telas conferidas (fotos em `dados/fotos-revisao/`).
@@ -22,6 +22,7 @@
 - Node sem dependências.
 - Nota do plugin vem da diferença B − A do julgamento às cegas (tabela no README).
 - Plugin não acionado = "Não testado na prática".
+- `iniciar.cmd` fecha sozinho; o app roda escondido e desliga pelo botão da página ou após 30 min sem página aberta.
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo

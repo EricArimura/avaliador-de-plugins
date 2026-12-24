@@ -45,6 +45,7 @@ ul, ol { margin: 0 0 .6rem; padding-left: 1.25rem; }
 a { color: var(--realce); }
 .topo { background: var(--cartao); border-bottom: 1px solid var(--linha); padding-top: 1rem; }
 .topo p { color: var(--suave); }
+.desligar { float: right; margin-left: .75rem; font-size: .85rem; padding: .35rem .75rem; }
 .abas { display: flex; flex-wrap: wrap; gap: .25rem; }
 .abas button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--suave); padding: .6rem .75rem; }
 .abas button[aria-current="page"] { border-bottom-color: var(--realce); color: var(--texto); font-weight: 700; }

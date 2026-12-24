@@ -7,6 +7,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Abrindo o avaliador. Deixe esta janela aberta. Para desligar, feche a janela.
-node "%~dp0servidor.js" --abrir
+echo Abrindo o avaliador. Esta janela fecha sozinha.
+node "%~dp0iniciar.js"
 if errorlevel 1 pause
