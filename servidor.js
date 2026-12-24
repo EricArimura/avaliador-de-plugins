@@ -86,6 +86,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
   });
 
   const completo = async (r) => {
+    const bloqueio = motivosDeBloqueio(r);
     const copia = dados.tamanhoCopia(r.id);
     const plugin = r.item.tipo === 'plugin';
     if (plugin && versaoGuardada === undefined) versaoGuardada = await versao();
@@ -93,8 +94,8 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     return {
       ...r,
       copia: dados.tamanhoComAnteriores(r.id), // inclui as avaliações antigas do mesmo item
-      resumo: montarResumo(r),
-      bloqueio: motivosDeBloqueio(r),
+      resumo: montarResumo({ ...r, bloqueios: bloqueio.bloqueios }),
+      bloqueio,
       estimativa: estimativa(r.auditoria.categoria_teste),
       instalacao: montarPassos(r, {
         pastaCopias: dados.pasta('copias'),

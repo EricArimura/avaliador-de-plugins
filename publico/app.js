@@ -448,8 +448,29 @@ async function atualizarTrabalho() {
 
 /* ---------- relatório ---------- */
 
-// Seção recolhida: a pessoa abre só o que quiser ler.
-const secao = (titulo, ...conteudo) => h('details', { class: 'cartao detalhe' }, h('summary', null, h('h3', null, titulo)), ...conteudo);
+// Cada seção mostra o próprio resumo. "Mostrar mais" abre o texto completo e "Mostrar menos" fecha.
+let resumos = {}; // resumos das seções do relatório aberto
+let numeroDaSecao = 0;
+function secao(chave, titulo, ...conteudo) {
+  const id = `secao-${++numeroDaSecao}`;
+  const completo = h('div', { id, class: 'completo', hidden: true }, ...conteudo);
+  const cartao = h('section', { class: 'cartao detalhe' }, h('h3', null, titulo),
+    (resumos[chave] || []).filter(Boolean).map((t) => h('p', { class: 'linha-resumo' }, t)), completo);
+  const alternar = botao('', () => {
+    const abrir = completo.hidden;
+    completo.hidden = !abrir;
+    pintar();
+    if (!abrir && cartao.getBoundingClientRect().top < 0) cartao.scrollIntoView(); // volta ao começo da seção
+  }, { class: 'mais', 'aria-controls': id });
+  const pintar = () => {
+    alternar.replaceChildren(completo.hidden ? 'Mostrar mais ' : 'Mostrar menos ', h('span', { 'aria-hidden': 'true' }, completo.hidden ? '▼' : '▲'));
+    alternar.setAttribute('aria-expanded', String(!completo.hidden));
+    alternar.setAttribute('aria-label', `${completo.hidden ? 'Mostrar mais' : 'Mostrar menos'}: ${titulo.replace(/^\d+\. /, '')}`);
+  };
+  pintar();
+  cartao.append(alternar);
+  return cartao;
+}
 const listaDeRiscos = (riscos) => h('ul', { class: 'riscos' }, riscos.map((x) => h('li', { class: x.nivel }, x.texto)));
 
 // O essencial, sempre visível no topo.
@@ -519,7 +540,7 @@ function secaoSeguranca(r) {
   const informativos = a.achados.filter((x) => x.nivel === 'informativo');
   const semVerde = !r.verificacoes || (r.incompleto || []).length || r.verificacoes.achados.some((x) => x.nivel !== 'atencao');
   const classe = semVerde && a.veredito_seguranca === 'Seguro' ? '' : SELOS_SEGURANCA[a.veredito_seguranca];
-  return secao('3. Segurança',
+  return secao('seguranca', '3. Segurança',
     h('div', { class: 'grade' },
       medida('Veredito da auditoria (IA)', a.veredito_seguranca, 'seguranca', classe),
       medida('Risco no SkillSpector', s.erro ? 'não rodou' : `${s.pontuacao} de 100`, 'skillspector')),
@@ -548,8 +569,8 @@ function secaoTeste(r) {
       r.bloqueio.programas.length ? h('details', null, h('summary', null, 'Ver o que impede o teste'), lista(r.bloqueio.programas)) : null)
     : h('div', null, botao(t ? 'Refazer o teste prático' : 'Fazer o teste prático', () => confirmarTeste(r), { class: 'principal' }),
       h('p', { class: 'suave pequeno' }, `Teste opcional. Custo máximo estimado: ${dolar(r.estimativa.limiteUSD)}.`, ' ', ajuda('custo')));
-  if (!t) return secao('4. O que foi testado e como', como, h('p', null, 'O teste prático ainda não foi feito.'), acao);
-  return secao('4. O que foi testado e como', como,
+  if (!t) return secao('teste', '4. O que foi testado e como', como, h('p', null, 'O teste prático ainda não foi feito.'), acao);
+  return secao('teste', '4. O que foi testado e como', como,
     h('p', null, h('strong', null, `Teste prático de ${t.titulo}. `), t.como),
     h('p', null, `Quatro rodadas na ordem A1, B1, A2, B2. A = sem o plugin, B = com o plugin. Todas usaram o modelo ${t.modelo} no esforço ${t.esforco}, em pastas novas. Nas rodadas A e B, o Claude só podia ler e escrever arquivos da pasta do teste: não podia rodar programas nem acessar a internet.`),
     h('details', null, h('summary', null, 'Ver o pedido feito ao Claude'), t.pedidos.map((p, i) => h('p', null, t.pedidos.length > 1 ? `Conversa ${i + 1}: ` : '', p))),
@@ -562,7 +583,7 @@ function secaoNumeros(r) {
   const t = r.teste;
   const custoAuditoria = medida('Custo da auditoria', dolar(r.auditoria.custo_auditoria), 'custo');
   if (!t) {
-    return secao('5. Números',
+    return secao('numeros', '5. Números',
       h('div', { class: 'grade' }, custoAuditoria, medida('Tamanho da cópia', r.copia.existe ? tamanho(r.copia.bytes) : 'apagada', 'tamanho')),
       h('p', { class: 'suave' }, 'Os números das rodadas aparecem depois do teste prático.'));
   }
@@ -575,7 +596,7 @@ function secaoNumeros(r) {
     ['Plugin acionado', 'acionado', (x) => (!x.comPlugin ? 'sem plugin' : x.acionado ? 'sim' : 'sem sinal direto')],
     ['Ações negadas', 'negadas', (x) => (x.negadas.length ? `${x.negadas.length} (${[...new Set(x.negadas)].join(', ')})` : '0')],
   ];
-  return secao('5. Números',
+  return secao('numeros', '5. Números',
     h('div', { class: 'grade' },
       t.completo && medida('Custo mediano sem (A)', dolar(t.custoMedianoA), 'custo'),
       t.completo && medida('Custo mediano com (B)', dolar(t.custoMedianoB), 'custo'),
@@ -595,7 +616,7 @@ function secaoNumeros(r) {
 function secaoNotas(r) {
   const v = r.veredito;
   const t = r.teste;
-  return secao('6. Notas e veredito',
+  return secao('notas', '6. Notas e veredito',
     h('p', { class: `caixa veredito ${SELOS_VEREDITO[v.veredito] || ''}` }, v.veredito),
     h('div', { class: 'grade' },
       medida(v.origemNota === 'teste' ? 'Nota do avaliador (teste)' : 'Nota do avaliador (sem teste)', v.nota === null ? 'sem nota' : `${v.nota} de 5`, 'nota'),
@@ -628,7 +649,7 @@ function secaoLimites(r) {
     'Plugins que agem sem aparecer (por exemplo, só mudando instruções) podem contar como não acionados.',
   ];
   const faltou = r.incompleto || [];
-  return secao('7. Limites da análise',
+  return secao('limites', '7. Limites da análise',
     faltou.length ? h('div', { class: 'caixa alerta' }, h('strong', null, 'O que ficou sem análise:'), lista(faltou.slice(0, 30)),
       faltou.length > 30 ? h('p', null, `E mais ${faltou.length - 30}.`) : null) : null,
     lista(limites),
@@ -660,12 +681,13 @@ async function mostrarRelatorio(id, subir = true) {
   const a = r.auditoria;
   const o = r.origem;
   const rolagem = window.scrollY;
+  resumos = r.resumo.secoes;
   tela.replaceChildren(
     h('div', { class: 'botoes' }, botao('Voltar', tentar(() => irPara(aba))), botaoReavaliar(r.id)),
     cartaoResumo(r),
     h('h2', { class: 'titulo-detalhes' }, 'Detalhes da análise'),
-    h('p', { class: 'suave pequeno' }, 'Toque em um título para abrir.'),
-    secao('1. O que é',
+    h('p', { class: 'suave pequeno' }, 'Cada parte tem um resumo. Use "Mostrar mais" para ler tudo sobre o assunto.'),
+    secao('oQueE', '1. O que é',
       h('p', null, a.o_que_e),
       bloco('O que faz', h('p', null, a.o_que_faz)),
       bloco('Finalidade', h('p', null, a.finalidade)),
@@ -673,7 +695,7 @@ async function mostrarRelatorio(id, subir = true) {
       h('p', { class: 'suave pequeno' }, `Tipo: ${r.item.tipo}. Fonte: `,
         linkExterno(`https://github.com/${o.dono}/${o.repo}`, `${o.dono}/${o.repo}`),
         o.catalogo ? ' (catálogo oficial)' : ' (terceiro: confira o dono)', `. Versão analisada: ${String(o.commit || '').slice(0, 7)}.`)),
-    secao('2. Antes de usar',
+    secao('antes', '2. Antes de usar',
       bloco('O que roda no seu computador', lista(a.roda_no_computador, 'Nada roda sozinho.')),
       bloco('O que sai pela internet', lista(a.sai_pela_rede, 'Nada foi identificado.')),
       bloco('O que ele lê e escreve', lista(a.le_e_escreve)),

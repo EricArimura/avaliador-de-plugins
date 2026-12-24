@@ -34,7 +34,21 @@ test('avisa quando a IA resumiu menos riscos do que achou', () => {
   assert.strictEqual(montarResumo(base({}, { achados: atencao, resumo_riscos: ['Um risco só.'] })).maisAtencao, 2);
 });
 
-test('textos ficam curtos', () => {
-  assert.ok(curta('palavra '.repeat(100)).length <= 171);
+test('usa a primeira frase, sem cortar no meio', () => {
+  const longa = `${'palavra '.repeat(100)}fim.`;
+  assert.strictEqual(curta(longa), longa, 'uma frase longa aparece inteira');
   assert.strictEqual(curta('Usa o arquivo build.md para agir. Outra.'), 'Usa o arquivo build.md para agir.');
+});
+
+test('cada seção tem o próprio resumo e não esconde o que ficou de fora', () => {
+  const r = base({ incompleto: ['a', 'b'], bloqueios: ['Exige conta.'] }, {
+    achados: [{ nivel: 'critico', o_que_faz: 'x' }, { nivel: 'atencao', o_que_faz: 'y' }],
+    roda_no_computador: ['Um script de início.', 'Outro.'], sai_pela_rede: [],
+  });
+  const { secoes } = montarResumo(r);
+  for (const [nome, linhas] of Object.entries(secoes)) assert.ok(linhas.some((l) => l) || nome === 'oQueE', nome);
+  assert.match(secoes.antes[0], /Um script de início\. \(e mais 1 item\)/);
+  assert.match(secoes.seguranca[1], /1 risco crítico ou grave e 1 ponto de atenção/);
+  assert.match(secoes.teste[1], /Exige conta/);
+  assert.match(secoes.limites[0], /2 pontos ficaram sem análise/);
 });
