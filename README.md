@@ -25,7 +25,7 @@ Não é preciso instalar pacotes do Node: o app não usa nenhum.
 
 ## Como abrir
 
-No Windows, dê um duplo clique em `iniciar.cmd`. O navegador abre em `http://127.0.0.1:4317`. A janela preta fecha sozinha e o app continua ligado, escondido. Para desligar, use o botão **Desligar o app**, no alto da página. Se você só fechar a aba, ele se desliga sozinho depois de 30 minutos, quando não há avaliação em andamento.
+No Windows, dê um duplo clique em `iniciar.cmd`. O navegador abre em `http://127.0.0.1:4317`. A janela preta fecha sozinha e o app continua ligado, escondido. Para desligar, use o botão **Desligar o app**, no alto da página. Se foi sem querer, o botão **Ligar de novo** funciona por 5 minutos; depois disso, abra o `iniciar.cmd`. Se você só fechar a aba, ele se desliga sozinho depois de 30 minutos, quando não há avaliação em andamento.
 
 Também dá para abrir pelo terminal, dentro da pasta do projeto:
 

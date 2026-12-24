@@ -293,7 +293,7 @@ function linhaRelatorio(r, depois) {
       h('p', null, selo(r.veredito, SELOS_VEREDITO[r.veredito] || ''), ` ${textoDaNota(r.nota)}`),
       r.decisao && h('div', { class: 'botoes', role: 'group', 'aria-label': `Mudar a escolha de ${r.nome}` },
         decisoes.map(([v, texto]) => botao(texto, tentar(async () => {
-          await api(`/api/relatorios/${r.id}/decisao`, 'POST', { decisao: v });
+          await api(`/api/relatorios/${r.id}/decisao`, 'POST', { decisao: v, resumido: true });
           await depois();
         }), { 'aria-pressed': String(r.decisao === v) })))),
     h('div', { class: 'botoes' },
@@ -655,12 +655,26 @@ document.getElementById('desligar').addEventListener('click', tentar(async () =>
   const { trabalho: t } = await api('/api/estado');
   const rodando = Boolean(t && t.estado === 'rodando');
   if (rodando && !window.confirm('Há uma avaliação em andamento. Desligar agora cancela essa avaliação. Desligar mesmo assim?')) return;
-  await api('/api/desligar', 'POST', { confirmado: rodando });
+  const { esperaMs } = await api('/api/desligar', 'POST', { confirmado: rodando });
   clearInterval(contato);
   clearTimeout(relogio);
   if (janela.open) janela.close();
   document.querySelector('.topo').hidden = true;
-  tela.replaceChildren(h('h2', null, 'App desligado'), h('p', null, 'Pode fechar esta aba. Seus relatórios estão salvos. Para usar de novo, abra o iniciar.cmd.'));
+  const minutos = Math.round(esperaMs / 60000);
+  const caixa = h('div', { class: 'cartao' },
+    h('h2', null, 'App desligado'),
+    h('p', null, 'Seus relatórios estão salvos. Pode fechar esta aba.'),
+    h('p', null, `Foi sem querer? Dá para ligar de novo por aqui durante ${minutos} minutos.`),
+    h('div', { class: 'botoes' }, botao('Ligar de novo', tentar(async () => {
+      await api('/api/ligar', 'POST', {});
+      window.location.reload();
+    }), { class: 'principal' })));
+  // Fica fora da "tela": uma resposta atrasada não pode cobrir este aviso.
+  tela.hidden = true;
+  tela.after(h('div', { class: 'miolo', role: 'status' }, caixa));
+  setTimeout(() => caixa.replaceChildren(
+    h('h2', null, 'App desligado'),
+    h('p', null, 'Seus relatórios estão salvos. Para usar de novo, abra o iniciar.cmd.')), esperaMs);
 }));
 
 tentar(mostrarAvaliar)();

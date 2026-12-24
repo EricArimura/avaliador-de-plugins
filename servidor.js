@@ -47,11 +47,16 @@ function lerCorpo(pedido) {
   });
 }
 
-function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas, aoAbrirPagina = () => {}, aoDesligar = () => {}, versao = versaoClaude, catalogoAtual = entradaAtual } = {}) {
+function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas, aoAbrirPagina = () => {}, aoDesligar = () => {}, tempoEspera = config.TEMPO_ESPERA, versao = versaoClaude, catalogoAtual = entradaAtual } = {}) {
   const dados = criarDados(pastaDados);
   const servicos = trabalhos || criarTrabalhos(dados);
   let candidatos = [];
   let ultimoContato = Date.now();
+  let espera = null;
+  const ligarDeNovo = () => {
+    clearTimeout(espera);
+    espera = null;
+  };
   const trabalhando = () => (servicos.estado() || {}).estado === 'rodando';
   let versaoGuardada;
   const doCatalogo = new Map(); // consulta guardada por 5 minutos
@@ -76,7 +81,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     decisao: r.decisao,
     veredito: r.veredito.veredito,
     nota: r.veredito.nota,
-    copia: dados.tamanhoCopia(r.id),
+    copia: dados.tamanhoComAnteriores(r.id),
   });
 
   const completo = async (r) => {
@@ -86,7 +91,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     const atual = plugin && r.origem.catalogo ? await consultarCatalogo(r.origem.nomeCatalogo) : null;
     return {
       ...r,
-      copia,
+      copia: dados.tamanhoComAnteriores(r.id), // inclui as avaliações antigas do mesmo item
       bloqueio: motivosDeBloqueio(r),
       estimativa: estimativa(r.auditoria.categoria_teste),
       instalacao: montarPassos(r, {
@@ -106,7 +111,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
         trabalho: servicos.estado(),
       };
     }
-    if (metodo === 'GET' && caminho === '/api/relatorios') return { relatorios: dados.listar().map(resumo) };
+    if (metodo === 'GET' && caminho === '/api/relatorios') return { relatorios: dados.listarVisiveis().map(resumo) };
 
     if (metodo === 'POST' && caminho === '/api/buscar') {
       const nome = lerNome((await lerCorpo(pedido)).nome);
@@ -133,8 +138,14 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     if (metodo === 'POST' && caminho === '/api/desligar') {
       const { confirmado } = await lerCorpo(pedido);
       if (trabalhando() && confirmado !== true) throw new Erro(409, 'Há uma avaliação em andamento.');
-      setTimeout(aoDesligar, 200); // dá tempo de responder à página
-      return { desligando: true };
+      servicos.cancelar();
+      ligarDeNovo();
+      espera = setTimeout(aoDesligar, tempoEspera);
+      return { esperaMs: tempoEspera };
+    }
+    if (metodo === 'POST' && caminho === '/api/ligar') {
+      ligarDeNovo();
+      return { ligado: true };
     }
     if (metodo === 'POST' && caminho === '/api/cancelar') return { trabalho: servicos.cancelar() };
 
@@ -157,13 +168,16 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
       }
       if (metodo === 'POST' && acao === '/teste') return { trabalho: servicos.iniciarTeste(id, await lerCorpo(pedido)) };
       if (metodo === 'POST' && acao === '/decisao') {
-        dados.decidir(id, (await lerCorpo(pedido)).decisao);
+        const { decisao, resumido } = await lerCorpo(pedido);
+        dados.decidir(id, decisao);
+        if (resumido === true) return { decisao }; // as abas não precisam do relatório inteiro
         return completo(dados.ler(id));
       }
       if (metodo === 'DELETE' && acao === '/copia') {
         if ((await lerCorpo(pedido)).confirmado !== true) throw new Erro(400, 'Confirme antes de apagar.');
-        if (servicos.usando(id)) throw new Erro(409, 'A cópia está em uso. Espere terminar ou cancele.');
-        dados.apagarCopias(id);
+        const ids = dados.comAnteriores(id);
+        if (ids.some((x) => servicos.usando(x))) throw new Erro(409, 'A cópia está em uso. Espere terminar ou cancele.');
+        for (const alvo of ids) dados.apagarCopias(alvo);
         return completo(dados.ler(id));
       }
     }
@@ -184,7 +198,10 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
         const [arquivo, tipo] = PUBLICOS[caminho];
         let conteudo = fs.readFileSync(path.join(config.RAIZ, 'publico', arquivo), 'utf8');
         if (arquivo === 'index.html') conteudo = conteudo.replace('__TOKEN__', token);
-        if (arquivo === 'app.js') resposta.on('finish', aoAbrirPagina);
+        if (arquivo === 'app.js') {
+          ligarDeNovo(); // abrir a página de novo também cancela o desligamento
+          resposta.on('finish', aoAbrirPagina);
+        }
         return responder(200, tipo, conteudo);
       }
       return responder(200, 'application/json', JSON.stringify(await api(pedido.method, caminho, pedido)));
@@ -200,6 +217,8 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     servidor.once('error', rejeitar);
     servidor.listen(porta, '127.0.0.1', () => resolver(servidor.address().port));
   });
+  // Consulta a versão do Claude logo no início, para o primeiro relatório abrir rápido.
+  servidor.preparar = async () => { if (versaoGuardada === undefined) versaoGuardada = await versao(); };
   servidor.ocioso = (agora = Date.now()) => !trabalhando() && agora - ultimoContato > config.TEMPO_OCIOSO;
   servidor.encerrarTrabalho = () => servicos.cancelar();
   return servidor;
@@ -218,6 +237,7 @@ if (require.main === module) {
     console.log(`Avaliador aberto em http://127.0.0.1:${porta}`);
     setInterval(() => { if (servidor.ocioso()) desligar(); }, 60000);
     contar('pronto');
+    servidor.preparar().catch(() => {});
   }).catch((e) => {
     console.error(e.code === 'EADDRINUSE' ? `A porta ${porta} já está em uso por outro programa.` : e.message);
     process.exit(1);
