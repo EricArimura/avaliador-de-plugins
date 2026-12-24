@@ -1,0 +1,192 @@
+'use strict';
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const config = require('./lib/config');
+const { CABECALHOS, novoToken, conferirPedido } = require('./lib/seguranca');
+const { criarDados } = require('./lib/dados');
+const { criarTrabalhos } = require('./lib/trabalho');
+const { buscarPorNome } = require('./lib/busca');
+const { lerLink, lerNome } = require('./lib/validacao');
+const { localizar } = require('./lib/processos');
+const { motivosDeBloqueio, estimativa } = require('./lib/testeAB');
+const { montarPassos } = require('./lib/instalacao');
+
+const PUBLICOS = {
+  '/': ['index.html', 'text/html'],
+  '/app.js': ['app.js', 'text/javascript'],
+  '/ilustracoes.js': ['ilustracoes.js', 'text/javascript'],
+  '/estilo.css': ['estilo.css', 'text/css'],
+};
+
+class Erro extends Error {
+  constructor(status, mensagem) { super(mensagem); this.status = status; }
+}
+
+function lerCorpo(pedido) {
+  return new Promise((resolver, rejeitar) => {
+    const partes = [];
+    let tamanho = 0;
+    let grande = false;
+    pedido.on('data', (p) => {
+      tamanho += p.length;
+      if (tamanho > config.LIMITE_CORPO) grande = true; // descarta o restante
+      else partes.push(p);
+    });
+    pedido.on('end', () => {
+      if (grande) return rejeitar(new Erro(413, 'Pedido grande demais.'));
+      try {
+        const corpo = partes.length ? JSON.parse(Buffer.concat(partes).toString('utf8')) : {};
+        if (!corpo || typeof corpo !== 'object') throw new Error();
+        resolver(corpo);
+      } catch { rejeitar(new Erro(400, 'Pedido inválido.')); }
+    });
+    pedido.on('error', rejeitar);
+  });
+}
+
+function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas } = {}) {
+  const dados = criarDados(pastaDados);
+  const servicos = trabalhos || criarTrabalhos(dados);
+  let candidatos = [];
+
+  const resumo = (r) => ({
+    id: r.id,
+    nome: r.item.nome,
+    tipo: r.item.tipo,
+    repo: `${r.origem.dono}/${r.origem.repo}`,
+    criadoEm: r.criadoEm,
+    decisao: r.decisao,
+    veredito: r.veredito.veredito,
+    nota: r.veredito.nota,
+    copia: dados.tamanhoCopia(r.id),
+  });
+
+  const completo = (r) => {
+    const copia = dados.tamanhoCopia(r.id);
+    return {
+      ...r,
+      copia,
+      bloqueio: motivosDeBloqueio(r),
+      estimativa: estimativa(r.auditoria.categoria_teste),
+      instalacao: montarPassos(r, { pastaCopias: dados.pasta('copias'), copiaExiste: copia.existe }),
+    };
+  };
+
+  async function api(metodo, caminho, pedido) {
+    if (metodo === 'GET' && caminho === '/api/estado') {
+      return {
+        programas: programas || { git: Boolean(localizar('git')), claude: Boolean(localizar('claude')), skillspector: Boolean(localizar('skillspector')) },
+        trabalho: servicos.estado(),
+      };
+    }
+    if (metodo === 'GET' && caminho === '/api/relatorios') return { relatorios: dados.listar().map(resumo) };
+
+    if (metodo === 'POST' && caminho === '/api/buscar') {
+      const nome = lerNome((await lerCorpo(pedido)).nome);
+      if (!nome) throw new Erro(400, 'Escreva um nome com letras e números (até 60).');
+      const r = await buscar(nome);
+      candidatos = r.candidatos.map((c, indice) => ({ indice, ...c }));
+      return { candidatos, avisos: r.avisos };
+    }
+    if (metodo === 'POST' && caminho === '/api/avaliar') {
+      const corpo = await lerCorpo(pedido);
+      let origem;
+      if (corpo.candidato !== undefined) {
+        const c = candidatos.find((x) => x.indice === corpo.candidato);
+        if (!c) throw new Erro(400, 'Faça a busca de novo e escolha um resultado.');
+        origem = { dono: c.dono, repo: c.repo, ref: c.ref, sha: c.sha, pasta: c.pasta, catalogo: c.catalogo, nomeCatalogo: c.catalogo ? c.nome : '' };
+      } else {
+        const lido = lerLink(corpo.link);
+        if (!lido) throw new Erro(400, 'Use um link no formato https://github.com/dono/repositorio');
+        origem = { ...lido, catalogo: false, nomeCatalogo: '' };
+      }
+      return { trabalho: servicos.iniciarAnalise(origem) };
+    }
+    if (metodo === 'POST' && caminho === '/api/escolher') return { trabalho: servicos.escolher((await lerCorpo(pedido)).indice) };
+    if (metodo === 'POST' && caminho === '/api/cancelar') return { trabalho: servicos.cancelar() };
+
+    const m = /^\/api\/relatorios\/([a-z0-9-]{8,40})(\/teste|\/decisao|\/copia)?$/.exec(caminho);
+    if (m) {
+      const [, id, acao] = m;
+      const relatorio = dados.ler(id);
+      if (!relatorio) throw new Erro(404, 'Relatório não encontrado.');
+      if (metodo === 'GET' && !acao) return completo(relatorio);
+      if (metodo === 'POST' && acao === '/teste') return { trabalho: servicos.iniciarTeste(id, await lerCorpo(pedido)) };
+      if (metodo === 'POST' && acao === '/decisao') {
+        dados.decidir(id, (await lerCorpo(pedido)).decisao);
+        return completo(dados.ler(id));
+      }
+      if (metodo === 'DELETE' && acao === '/copia') {
+        if ((await lerCorpo(pedido)).confirmado !== true) throw new Erro(400, 'Confirme antes de apagar.');
+        if (servicos.usando(id)) throw new Erro(409, 'A cópia está em uso. Espere terminar ou cancele.');
+        dados.apagarCopias(id);
+        return completo(dados.ler(id));
+      }
+    }
+    throw new Erro(404, 'Não encontrado.');
+  }
+
+  const servidor = http.createServer(async (pedido, resposta) => {
+    const responder = (status, tipo, corpo) => {
+      resposta.writeHead(status, { ...CABECALHOS, 'Content-Type': `${tipo}; charset=utf-8` });
+      resposta.end(corpo);
+    };
+    try {
+      const caminho = pedido.url.split('?')[0];
+      const recusa = conferirPedido({ metodo: pedido.method, caminho, cabecalhos: pedido.headers }, { porta: servidor.address().port, token });
+      if (recusa) throw new Erro(403, recusa);
+      if (pedido.method === 'GET' && Object.hasOwn(PUBLICOS, caminho)) {
+        const [arquivo, tipo] = PUBLICOS[caminho];
+        let conteudo = fs.readFileSync(path.join(config.RAIZ, 'publico', arquivo), 'utf8');
+        if (arquivo === 'index.html') conteudo = conteudo.replace('__TOKEN__', token);
+        return responder(200, tipo, conteudo);
+      }
+      return responder(200, 'application/json', JSON.stringify(await api(pedido.method, caminho, pedido)));
+    } catch (e) {
+      // Mensagens dos módulos são escritas para a pessoa; erros inesperados vão para o terminal.
+      const esperado = e instanceof Erro || e.constructor === Error;
+      if (!esperado) console.error(e);
+      return responder(e.status || (esperado ? 400 : 500), 'application/json', JSON.stringify({ erro: esperado ? e.message : 'Algo deu errado no app.' }));
+    }
+  });
+
+  servidor.listenLocal = () => new Promise((resolver, rejeitar) => {
+    servidor.once('error', rejeitar);
+    servidor.listen(porta, '127.0.0.1', () => resolver(servidor.address().port));
+  });
+  servidor.encerrarTrabalho = () => servicos.cancelar();
+  return servidor;
+}
+
+function abrirNavegador(url) {
+  if (process.platform !== 'win32') return;
+  spawn('explorer.exe', [url], { shell: false, stdio: 'ignore', detached: true }).unref();
+}
+
+if (require.main === module) {
+  const porta = Number(process.env.PORTA) || config.PORTA;
+  const url = `http://127.0.0.1:${porta}`;
+  const abrir = process.argv.includes('--abrir');
+  const servidor = criarServidor({ porta });
+  servidor.listenLocal().then(() => {
+    console.log(`Avaliador aberto em ${url}`);
+    console.log('Para desligar, aperte Ctrl+C ou feche esta janela.');
+    if (abrir) abrirNavegador(url);
+  }).catch((e) => {
+    if (e.code === 'EADDRINUSE') {
+      console.error(`A porta ${porta} já está em uso. O avaliador talvez já esteja aberto em ${url}`);
+      if (abrir) abrirNavegador(url);
+    } else console.error(e.message);
+    process.exitCode = 1;
+  });
+  for (const sinal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(sinal, () => {
+      servidor.encerrarTrabalho();
+      setTimeout(() => process.exit(0), 800);
+    });
+  }
+}
+
+module.exports = { criarServidor };

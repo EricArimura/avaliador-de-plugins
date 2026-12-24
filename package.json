@@ -1,0 +1,12 @@
+{
+  "name": "avaliador-de-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Audita, testa e dá veredito sobre plugins e skills do Claude Code, no seu computador.",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node servidor.js",
+    "test": "node --test \"testes/*.test.js\""
+  }
+}

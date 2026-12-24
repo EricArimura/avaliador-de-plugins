@@ -1,0 +1,9 @@
+body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; }
+main { max-width: 30rem; margin: 0 auto; }
+form, nav, li { display: flex; gap: 0.5rem; align-items: center; }
+#titulo, li span { flex: 1; }
+ul { padding: 0; list-style: none; }
+li { padding: 0.5rem 0; border-bottom: 1px solid #ddd; }
+.concluida { text-decoration: line-through; color: #777; }
+#erro { color: #a00; background: #fee; padding: 0.5rem; }
+button[aria-pressed="true"] { font-weight: bold; }

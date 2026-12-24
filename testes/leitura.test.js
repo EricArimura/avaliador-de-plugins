@@ -1,0 +1,93 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { lerScan, recomendaNaoInstalar } = require('../lib/scan');
+const { lerStream, foiAcionado, linhasAlteradas, montarArgsRodada, motivosDeBloqueio } = require('../lib/testeAB');
+const { montarArgs, validarAuditoria } = require('../lib/auditoria');
+const { lerResultado } = require('../lib/claude');
+const { ambienteLimpo } = require('../lib/processos');
+const { auditoriaExemplo, scanExemplo } = require('./simulador');
+
+test('lê o JSON do SkillSpector', () => {
+  const bruto = JSON.stringify({
+    risk_assessment: { score: 72, severity: 'HIGH', recommendation: 'DO_NOT_INSTALL' },
+    issues: [{ id: 'SC9', severity: 'HIGH', category: 'Supply Chain', pattern: 'Oculto', location: { file: 'a.py', start_line: 3 }, explanation: 'x' }],
+  });
+  const r = lerScan(`aviso\n${bruto}\n`);
+  assert.deepStrictEqual([r.pontuacao, r.total, r.achados[0].arquivo, r.achados[0].linha], [72, 1, 'a.py', 3]);
+  assert.ok(recomendaNaoInstalar(r));
+  assert.ok(!recomendaNaoInstalar({ recomendacao: 'SAFE' }));
+  assert.strictEqual(lerScan('erro qualquer'), null);
+  assert.strictEqual(lerScan('{"a":1}'), null);
+});
+
+test('lê o stream-json', () => {
+  const s = lerStream([
+    '{"type":"system","subtype":"init","plugins":[{"name":"p"}]}',
+    '{"type":"system","subtype":"hook_started"}',
+    'linha quebrada',
+    '{"type":"assistant","message":{"content":[{"type":"text","text":"oi"},{"type":"tool_use","name":"Skill","input":{"skill":"p:fazer"}}]}}',
+    '{"type":"result","subtype":"success","total_cost_usd":0.2,"duration_ms":1500,"usage":{"input_tokens":5,"output_tokens":7},"permission_denials":[{"tool_name":"Bash"}]}',
+  ].join('\n'));
+  assert.deepStrictEqual([s.terminou, s.erro, s.custo, s.duracaoMs, s.tokens, s.ganchos, s.negadas, s.plugins],
+    [true, false, 0.2, 1500, 12, 1, ['Bash'], ['p']]);
+  assert.strictEqual(s.ferramentas.length, 1);
+  assert.strictEqual(lerStream('{"type":"result","subtype":"error_max_budget_usd","is_error":true}').erro, true);
+  assert.strictEqual(lerStream('').terminou, false);
+});
+
+test('detecta o uso do plugin', () => {
+  const o = { nomes: ['founder', ''], pastaPlugin: 'C:\\t\\plugin-B1', skill: null };
+  assert.ok(foiAcionado([{ nome: 'Skill', entrada: { skill: 'founder:status' } }], o));
+  assert.ok(foiAcionado([{ nome: 'Agent', entrada: { subagent_type: 'founder:revisor' } }], o));
+  assert.ok(foiAcionado([{ nome: 'mcp__plugin_founder_x__y', entrada: {} }], o));
+  assert.ok(foiAcionado([{ nome: 'Read', entrada: { file_path: 'C:\\t\\plugin-B1\\ref.md' } }], o));
+  assert.ok(foiAcionado([{ nome: 'Read', entrada: { file_path: 'x/.claude/skills/napkin/SKILL.md' } }], { nomes: ['napkin'], skill: 'napkin' }));
+  assert.ok(!foiAcionado([{ nome: 'Edit', entrada: { file_path: 'app/tasks.js' } }], o));
+});
+
+test('conta linhas alteradas', () => {
+  assert.strictEqual(linhasAlteradas('a\nb\nc', 'a\nb\nc'), 0);
+  assert.strictEqual(linhasAlteradas('a\nb', 'a\nx'), 2);
+  assert.strictEqual(linhasAlteradas('', 'a\nb'), 2);
+});
+
+test('lê o resultado em JSON do claude', () => {
+  const r = lerResultado('{"type":"result","subtype":"success","result":"{\\"a\\":1}","total_cost_usd":0.5}');
+  assert.deepStrictEqual([r.ok, r.estruturado, r.custo], [true, { a: 1 }, 0.5]);
+  assert.strictEqual(lerResultado('não é json'), null);
+  assert.ok(validarAuditoria(auditoriaExemplo()));
+  assert.ok(!validarAuditoria(auditoriaExemplo({ veredito_seguranca: 'Ótimo' })));
+  assert.ok(!validarAuditoria(auditoriaExemplo({ achados: 'nenhum' })));
+});
+
+test('auditoria é só leitura; A e B mudam apenas o plugin', () => {
+  const a = montarArgs('C:\\copia');
+  for (const p of ['--safe-mode', '--restricted', '--strict-mcp-config', '--no-session-persistence', '--max-budget-usd']) assert.ok(a.includes(p), p);
+  assert.strictEqual(a[a.indexOf('--tools') + 1], 'Read,Glob,Grep');
+  const semPlugin = montarArgsRodada({ orcamento: 1 });
+  const comPlugin = montarArgsRodada({ orcamento: 1, pastaPlugin: 'C:\\p' });
+  assert.deepStrictEqual(comPlugin, [...semPlugin, '--plugin-dir', 'C:\\p']);
+  assert.ok(semPlugin.includes('Bash(npm *)') && semPlugin.includes('PowerShell(pip *)'));
+});
+
+test('bloqueio do teste A/B', () => {
+  const rel = (auditoria, extra = {}) => ({ auditoria: auditoriaExemplo(auditoria), scan: scanExemplo(), item: { tipo: 'skill' }, ...extra });
+  assert.deepStrictEqual(motivosDeBloqueio(rel({})), { bloqueios: [], segundaConfirmacao: false });
+  for (const [a, motivo] of [
+    [{ achados: [{ nivel: 'critico' }] }, /crítico/],
+    [{ veredito_seguranca: 'Não instalar' }, /Não instalar/],
+    [{ contas_e_chaves: ['chave da API'] }, /conta ou chave/],
+    [{ testavel: false }, /Não dá para testar/],
+    [{ categoria_teste: 'nenhuma' }, /Não dá para testar/],
+  ]) assert.match(motivosDeBloqueio(rel(a)).bloqueios.join(' '), motivo);
+  assert.match(motivosDeBloqueio(rel({}, { copiaApagada: 'x' })).bloqueios.join(), /apagada/);
+  assert.match(motivosDeBloqueio(rel({}, { item: { tipo: 'outro' } })).bloqueios.join(), /carregar/);
+  assert.ok(motivosDeBloqueio(rel({}, { scan: { recomendacao: 'DO NOT INSTALL' } })).segundaConfirmacao);
+});
+
+test('os processos filhos não recebem chaves de fora', () => {
+  const origem = { Path: 'x', GITHUB_TOKEN: 's', OPENAI_API_KEY: 's', ANTHROPIC_API_KEY: 'a', CLAUDECODE: '1' };
+  assert.deepStrictEqual(ambienteLimpo({}, { origem }), { Path: 'x' });
+  assert.deepStrictEqual(ambienteLimpo({}, { origem, claude: true }), { Path: 'x', ANTHROPIC_API_KEY: 'a' });
+});

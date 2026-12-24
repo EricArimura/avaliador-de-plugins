@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de tarefas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Lista de tarefas</h1>
+
+    <form id="form">
+      <input id="titulo" type="text" placeholder="Nova tarefa" aria-label="Título da tarefa">
+      <button type="submit">Adicionar</button>
+    </form>
+
+    <p id="erro" role="alert" hidden></p>
+
+    <nav id="filtros">
+      <button type="button" data-filtro="todas">Todas</button>
+      <button type="button" data-filtro="pendentes">Pendentes</button>
+      <button type="button" data-filtro="concluidas">Concluídas</button>
+    </nav>
+
+    <ul id="lista"></ul>
+  </main>
+
+  <script src="tasks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
