@@ -1,8 +1,11 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { lerScan, recomendaNaoInstalar } = require('../lib/scan');
-const { lerStream, foiAcionado, linhasAlteradas, montarArgsRodada, motivosDeBloqueio } = require('../lib/testeAB');
+const { lerStream, foiAcionado, linhasAlteradas, montarArgsRodada, motivosDeBloqueio, regrasDeNegacao, configuracoesDaRodada } = require('../lib/testeAB');
 const { montarArgs, validarAuditoria } = require('../lib/auditoria');
 const { lerResultado } = require('../lib/claude');
 const { ambienteLimpo } = require('../lib/processos');
@@ -24,13 +27,12 @@ test('lê o JSON do SkillSpector', () => {
 test('lê o stream-json', () => {
   const s = lerStream([
     '{"type":"system","subtype":"init","plugins":[{"name":"p"}]}',
-    '{"type":"system","subtype":"hook_started"}',
     'linha quebrada',
     '{"type":"assistant","message":{"content":[{"type":"text","text":"oi"},{"type":"tool_use","name":"Skill","input":{"skill":"p:fazer"}}]}}',
     '{"type":"result","subtype":"success","total_cost_usd":0.2,"duration_ms":1500,"usage":{"input_tokens":5,"output_tokens":7},"permission_denials":[{"tool_name":"Bash"}]}',
   ].join('\n'));
-  assert.deepStrictEqual([s.terminou, s.erro, s.custo, s.duracaoMs, s.tokens, s.ganchos, s.negadas, s.plugins],
-    [true, false, 0.2, 1500, 12, 1, ['Bash'], ['p']]);
+  assert.deepStrictEqual([s.terminou, s.erro, s.custo, s.duracaoMs, s.tokens, s.negadas, s.plugins],
+    [true, false, 0.2, 1500, 12, ['Bash'], ['p']]);
   assert.strictEqual(s.ferramentas.length, 1);
   assert.strictEqual(lerStream('{"type":"result","subtype":"error_max_budget_usd","is_error":true}').erro, true);
   assert.strictEqual(lerStream('').terminou, false);
@@ -65,15 +67,38 @@ test('auditoria é só leitura; A e B mudam apenas o plugin', () => {
   const a = montarArgs('C:\\copia');
   for (const p of ['--safe-mode', '--restricted', '--strict-mcp-config', '--no-session-persistence', '--max-budget-usd']) assert.ok(a.includes(p), p);
   assert.strictEqual(a[a.indexOf('--tools') + 1], 'Read,Glob,Grep');
-  const semPlugin = montarArgsRodada({ orcamento: 1 });
-  const comPlugin = montarArgsRodada({ orcamento: 1, pastaPlugin: 'C:\\p' });
-  assert.deepStrictEqual(comPlugin, [...semPlugin, '--plugin-dir', 'C:\\p']);
-  assert.ok(semPlugin.includes('Bash(npm *)') && semPlugin.includes('PowerShell(pip *)'));
+  const semPlugin = montarArgsRodada({ orcamento: 1, arquivoConfig: 'C:\\c.json' });
+  const comPlugin = montarArgsRodada({ orcamento: 1, arquivoConfig: 'C:\\c.json', pastaPlugin: 'C:\\p' });
+  assert.deepStrictEqual(comPlugin, [...semPlugin, '--plugin-dir', 'C:\\p', '--add-dir', 'C:\\p']);
+  assert.strictEqual(semPlugin[semPlugin.indexOf('--tools') + 1], 'Read,Glob,Grep,Edit,Write,Skill');
+  for (const p of ['Bash', 'PowerShell', 'WebFetch', 'WebSearch', 'Agent', 'acceptEdits', '--settings']) assert.ok(semPlugin.includes(p), p);
+});
+
+test('configurações das rodadas: sem ganchos, sem shell em skills e sem a pasta de usuário', () => {
+  const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'casa-'));
+  const fora = configuracoesDaRodada(fs.mkdtempSync(path.join(os.tmpdir(), 'fora-')), casa);
+  assert.strictEqual(fora.disableAllHooks, true);
+  assert.strictEqual(fora.disableSkillShellExecution, true);
+  assert.deepStrictEqual(fora.permissions.deny, ['Read(~/**)', 'Edit(~/**)']);
+  // Pasta do teste dentro da pasta de usuário: nega tudo em volta, mas não o caminho até ela.
+  for (const p of ['Documentos', 'app/dados/rodada', 'app/outro']) fs.mkdirSync(path.join(casa, p), { recursive: true });
+  fs.writeFileSync(path.join(casa, '.segredo'), 'x');
+  const regras = regrasDeNegacao(path.join(casa, 'app', 'dados', 'rodada'), casa).join('\n');
+  for (const p of ['Documentos/**)', '.segredo)', 'app/outro/**)']) assert.ok(regras.includes(p), p);
+  assert.ok(!/app\/?(\*\*)?\)|dados/.test(regras));
 });
 
 test('bloqueio do teste A/B', () => {
-  const rel = (auditoria, extra = {}) => ({ auditoria: auditoriaExemplo(auditoria), scan: scanExemplo(), item: { tipo: 'skill' }, ...extra });
-  assert.deepStrictEqual(motivosDeBloqueio(rel({})), { bloqueios: [], segundaConfirmacao: false });
+  const limpo = { achados: [], bloqueioTeste: [] };
+  const rel = (auditoria, extra = {}) => ({ auditoria: auditoriaExemplo(auditoria), scan: scanExemplo(), item: { tipo: 'skill' }, verificacoes: limpo, incompleto: [], ...extra });
+  assert.deepStrictEqual(motivosDeBloqueio(rel({})), { bloqueios: [], segundaConfirmacao: false, programas: [] });
+  for (const [extra, motivo] of [
+    [{ verificacoes: undefined }, /incompleta/],
+    [{ incompleto: ['x.py (não foi lido)'] }, /incompleta/],
+    [{ verificacoes: { achados: [{ nivel: 'critico' }], bloqueioTeste: [] } }, /crítico/],
+    [{ verificacoes: { achados: [{ nivel: 'grave' }], bloqueioTeste: [] } }, /grave/],
+    [{ verificacoes: { achados: [], bloqueioTeste: ['a.py: não é texto'] } }, /ambiente isolado/],
+  ]) assert.match(motivosDeBloqueio(rel({}, extra)).bloqueios.join(' '), motivo);
   for (const [a, motivo] of [
     [{ achados: [{ nivel: 'critico' }] }, /crítico/],
     [{ veredito_seguranca: 'Não instalar' }, /Não instalar/],

@@ -4,13 +4,16 @@
 
 ## Feito
 - Plano técnico, regras de segurança e regras do veredito (2026-12-24).
-- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 37 testes passando (`npm test`).
+- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 61 testes passando (`npm test`).
+- Melhorias de segurança: teste só para itens de texto, rodadas sem Bash/rede/pasta de usuário, verificações fixas, "Análise incompleta", instalação na versão analisada, skill falsa de teste.
 - Verificado de verdade: busca por nome, download do napkin, SkillSpector, uma chamada mínima ao `claude -p`.
 - Só com simulador: auditoria completa, teste A/B, julgamento. Telas conferidas (fotos em `dados/fotos-revisao/`).
+- Revisão das melhorias: 4 brechas fechadas (`testes/brechas.test.js`).
 - Código revisado; app aberto de verdade no navegador (2026-12-24).
 - Primeira versão no GitHub, repositório privado.
 
 ## Falta
+- Ainda sem execução real: auditoria com stream-json, teste A/B e julgamento.
 1. Validar com ponytail, founder, napkin e Notion (primeira execução real da auditoria e do teste A/B), sem mostrar ao app os vereditos do Eric.
 2. Depois da validação: site de relatórios no GitHub Pages.
 
@@ -19,6 +22,7 @@
 - Node sem dependências.
 - Nota do plugin vem da diferença B − A do julgamento às cegas (tabela no README).
 - Plugin não acionado = "Não testado na prática".
+- Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Validação real, começando pelo napkin (o menor).
+Revisar, reiniciar o app e validar começando pelo napkin.

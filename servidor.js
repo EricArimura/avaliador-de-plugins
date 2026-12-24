@@ -7,7 +7,9 @@ const config = require('./lib/config');
 const { CABECALHOS, novoToken, conferirPedido } = require('./lib/seguranca');
 const { criarDados } = require('./lib/dados');
 const { criarTrabalhos } = require('./lib/trabalho');
-const { buscarPorNome } = require('./lib/busca');
+const { buscarPorNome, entradaAtual } = require('./lib/busca');
+const { versaoClaude } = require('./lib/claude');
+const { resumirPasta } = require('./lib/arquivos');
 const { lerLink, lerNome } = require('./lib/validacao');
 const { localizar } = require('./lib/processos');
 const { motivosDeBloqueio, estimativa } = require('./lib/testeAB');
@@ -46,10 +48,23 @@ function lerCorpo(pedido) {
   });
 }
 
-function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas } = {}) {
+function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token = novoToken(), buscar = buscarPorNome, trabalhos, programas, versao = versaoClaude, catalogoAtual = entradaAtual } = {}) {
   const dados = criarDados(pastaDados);
   const servicos = trabalhos || criarTrabalhos(dados);
   let candidatos = [];
+  let versaoGuardada;
+  const doCatalogo = new Map(); // consulta guardada por 5 minutos
+  const consultarCatalogo = async (nome) => {
+    const antes = doCatalogo.get(nome);
+    if (antes && Date.now() - antes.quando < 300000) return antes.valor;
+    const valor = await catalogoAtual(nome);
+    if (valor) doCatalogo.set(nome, { valor, quando: Date.now() });
+    return valor;
+  };
+
+  const hashDaCopia = (r) => {
+    try { return resumirPasta(path.join(dados.caminho('copias', r.id), r.origem.pasta || '', r.item.pasta || '')); } catch { return null; }
+  };
 
   const resumo = (r) => ({
     id: r.id,
@@ -63,14 +78,23 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     copia: dados.tamanhoCopia(r.id),
   });
 
-  const completo = (r) => {
+  const completo = async (r) => {
     const copia = dados.tamanhoCopia(r.id);
+    const plugin = r.item.tipo === 'plugin';
+    if (plugin && versaoGuardada === undefined) versaoGuardada = await versao();
+    const atual = plugin && r.origem.catalogo ? await consultarCatalogo(r.origem.nomeCatalogo) : null;
     return {
       ...r,
       copia,
       bloqueio: motivosDeBloqueio(r),
       estimativa: estimativa(r.auditoria.categoria_teste),
-      instalacao: montarPassos(r, { pastaCopias: dados.pasta('copias'), copiaExiste: copia.existe }),
+      instalacao: montarPassos(r, {
+        pastaCopias: dados.pasta('copias'),
+        copiaExiste: copia.existe,
+        versaoClaude: versaoGuardada,
+        hashAtual: r.item.tipo === 'skill' && copia.existe ? hashDaCopia(r) : null,
+        shaNoCatalogo: atual && atual.sha,
+      }),
     };
   };
 
@@ -107,12 +131,23 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     if (metodo === 'POST' && caminho === '/api/escolher') return { trabalho: servicos.escolher((await lerCorpo(pedido)).indice) };
     if (metodo === 'POST' && caminho === '/api/cancelar') return { trabalho: servicos.cancelar() };
 
-    const m = /^\/api\/relatorios\/([a-z0-9-]{8,40})(\/teste|\/decisao|\/copia)?$/.exec(caminho);
+    const m = /^\/api\/relatorios\/([a-z0-9-]{8,40})(\/teste|\/decisao|\/copia|\/reavaliar)?$/.exec(caminho);
     if (m) {
       const [, id, acao] = m;
       const relatorio = dados.ler(id);
       if (!relatorio) throw new Erro(404, 'Relatório não encontrado.');
       if (metodo === 'GET' && !acao) return completo(relatorio);
+      if (metodo === 'POST' && acao === '/reavaliar') {
+        // Sempre a versão atual: sem o commit antigo.
+        const o = relatorio.origem;
+        let origem = { dono: o.dono, repo: o.repo, ref: o.ref || '', sha: '', pasta: o.pasta || '', catalogo: Boolean(o.catalogo), nomeCatalogo: o.nomeCatalogo || '' };
+        if (o.catalogo) {
+          doCatalogo.delete(o.nomeCatalogo);
+          const atual = await consultarCatalogo(o.nomeCatalogo);
+          if (atual) origem = { ...atual, catalogo: true, nomeCatalogo: o.nomeCatalogo };
+        }
+        return { trabalho: servicos.iniciarAnalise(origem) };
+      }
       if (metodo === 'POST' && acao === '/teste') return { trabalho: servicos.iniciarTeste(id, await lerCorpo(pedido)) };
       if (metodo === 'POST' && acao === '/decisao') {
         dados.decidir(id, (await lerCorpo(pedido)).decisao);

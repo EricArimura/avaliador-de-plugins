@@ -5,7 +5,7 @@ Um app que roda no seu computador e ajuda a decidir se vale a pena instalar um p
 Você cola um link do GitHub (ou escreve um nome), e o app:
 
 1. baixa uma cópia, sem rodar nada dela;
-2. examina os arquivos com o SkillSpector (um programa que procura padrões perigosos);
+2. examina os arquivos com regras próprias e com o SkillSpector (um programa que procura padrões perigosos);
 3. pede ao Claude uma auditoria, apenas lendo os arquivos;
 4. se você quiser, faz um teste prático: quatro rodadas, duas sem e duas com o plugin;
 5. mostra um relatório com nota e veredito, e pergunta se você deseja instalar.
@@ -37,13 +37,22 @@ node servidor.js
 
 Os valores em US$ são **estimativas a preço de API**. Na assinatura do Claude você não paga esse valor à parte: ele consome o limite de uso do plano. A auditoria tem limite de US$ 1,50. O teste prático tem limite de US$ 4,50 e só começa quando você pede.
 
+## Verificações do próprio app
+
+Antes de qualquer IA, o app procura sinais conhecidos de risco: instruções que mandam rodar programas sem perguntar, download seguido de execução, programas prontos, arquivos compactados, conteúdo codificado ou escondido. Eles aparecem no relatório com o arquivo e a linha. Não encontrar nada não prova que é seguro.
+
+## Quando o teste prático é permitido
+
+Só para itens feitos de texto e imagens. Se houver programas, ganchos ou servidores, o teste fica bloqueado: seria preciso um ambiente isolado, que o app ainda não tem. Durante o teste, o Claude só lê e escreve arquivos; não roda programas, não acessa a internet e não abre a sua pasta de usuário.
+
 ## Como o veredito é decidido
 
 As regras ficam no código (`lib/veredito.js`), não no modelo. A ordem de importância é segurança, utilidade, qualidade e custo.
 
 | Situação | Veredito |
 |---|---|
-| Achado crítico ou auditoria "Não instalar" | Descartar (sem teste) |
+| Achado crítico (do app ou da auditoria) ou "Não instalar" | Descartar (sem teste) |
+| Falta examinar algo importante, ou o SkillSpector falhou | Análise incompleta (sem nota) |
 | Sem teste, teste incompleto ou plugin não acionado | Não testado na prática |
 | Nota 1 ou 2 | Descartar |
 | Nota 3 | Manter, provisório, só com um ganho que as rodadas sem o plugin não tiveram; senão Descartar |
@@ -74,7 +83,9 @@ O botão "Apagar cópia baixada" remove as cópias e as pastas de teste daquele 
 
 ## Cuidados
 
-- Durante o teste prático, o plugin **roda de verdade** no seu computador. Leia o relatório antes de começar.
+- O teste prático segue as instruções do item de verdade. As proteções reduzem o risco, mas não acabam com ele.
+- Ao instalar, o app fixa a versão analisada quando o Claude Code permite (2.1.324 ou mais novo). No marketplace oficial não dá: o app avisa quando a versão mudou.
+- Depois de atualizar o app, feche a janela dele e abra de novo.
 - A auditoria e o SkillSpector podem errar. O veredito ajuda, mas não garante segurança.
 - São só 2 rodadas de cada; o resultado pode variar.
 - O app aceita apenas endereços do `github.com`, e somente ramos cujo nome não tem `/`.

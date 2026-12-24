@@ -74,9 +74,9 @@ const AJUDA = {
   tokens: ['Pedaços de texto que o modelo leu e escreveu, incluindo o que veio da memória temporária (cache).', 'Medir o volume de trabalho.', 'Menor é melhor, se a entrega for igual.'],
   duracao: ['Tempo que o Claude levou para terminar.', 'Comparar a velocidade.', 'Menor é melhor.'],
   linhas: ['Linhas incluídas mais linhas removidas nos arquivos.', 'Mostrar o tamanho da mudança.', 'Não há melhor: menos costuma ser mais simples, desde que resolva.'],
-  testes: ['Verificações automáticas, iguais nas quatro rodadas, que o Claude não vê.', 'Conferir se a entrega funciona.', 'Maior é melhor.'],
+  testes: ['Verificações automáticas, iguais nas quatro rodadas, que o Claude não vê. Quem roda é o app, sem rede e sem gravar arquivos.', 'Conferir se a entrega funciona.', 'Maior é melhor.'],
   acionado: ['Se apareceu algum sinal de que o plugin foi usado na rodada.', 'Sem uso, não dá para dizer que uma melhora veio dele.', '"Sim" é o esperado nas rodadas com o plugin.'],
-  negadas: ['Ações que o Claude tentou e foram bloqueadas.', 'Mostrar se algo tentou fazer o que não devia. Instalar pacotes é bloqueado de propósito.', 'Menor é melhor.'],
+  negadas: ['Ações que o Claude tentou e foram bloqueadas.', 'Mostrar se algo tentou fazer o que não devia. No teste, o Claude só pode mexer em arquivos da pasta do teste.', 'Menor é melhor.'],
   qualidade: ['Nota de 1 a 5 para cada entrega, dada sem saber qual usou o plugin.', 'Evitar que o nome do plugin influencie a avaliação.', 'Maior é melhor.'],
   estrelas: ['Quantas pessoas marcaram o repositório no GitHub.', 'Dar uma ideia de popularidade. Não garante segurança.', 'Maior costuma indicar mais uso.'],
   tamanho: ['Espaço que a cópia baixada ocupa no seu computador.', 'Ajudar a decidir quando apagar.', 'Menor ocupa menos espaço.'],
@@ -124,7 +124,7 @@ const medida = (rotulo, valor, chave, classe = '') => h('div', { class: `medida 
 
 function abrirJanela(...conteudo) {
   fecharBalao();
-  janela.replaceChildren(...conteudo.filter(Boolean));
+  janela.replaceChildren(...conteudo.flat().filter(Boolean));
   if (!janela.open) janela.showModal();
   janela.scrollTop = 0;
 }
@@ -172,18 +172,28 @@ function abrirPassoAPasso(r) {
     h('p', null, 'O app não instala nada sozinho. Você faz os passos abaixo, se quiser.'),
   ];
   const fim = h('div', { class: 'botoes' }, botao('Fechar', fecharJanela, { class: 'principal' }));
+  if (!i.certo && (r.verificacoes?.achados || []).some((x) => x.nivel === 'critico')) {
+    abrirJanela(...inicio, h('p', { class: 'caixa ruim' }, i.motivo), fim);
+    return;
+  }
   if (!i.certo) {
     abrirJanela(...inicio,
       h('p', { class: 'caixa alerta' }, `Não foi possível montar os comandos com certeza. ${i.motivo}`),
-      h('p', null, 'Siga as instruções oficiais do projeto: ', linkExterno(i.link, i.link || 'endereço não confirmado')),
+      i.reavaliar
+        ? h('div', { class: 'botoes' }, botaoReavaliar(r.id, 'Avaliar a versão atual'))
+        : h('p', null, 'Siga as instruções oficiais do projeto: ', linkExterno(i.link, i.link || 'endereço não confirmado')),
       fim);
     return;
   }
   const claudeAntes = i.comandos.every((c) => c.onde === 'claude');
   const primeiroDoClaude = i.comandos.find((c) => c.onde === 'claude');
   abrirJanela(...inicio,
+    r.veredito.veredito === 'Análise incompleta' && h('p', { class: 'caixa alerta' }, 'Atenção: a análise deste item está incompleta. Não considere que ele é seguro.'),
+    i.versao && h('p', { class: 'caixa' }, h('strong', null, 'Versão que será instalada: '), `${i.versao}.`),
+    i.avisos.map((t) => h('p', { class: 'caixa alerta' }, t)),
+    i.reavaliar && h('div', { class: 'botoes' }, botaoReavaliar(r.id, 'Avaliar a versão atual')),
     h('p', { class: 'pequeno suave' }, 'GitHub é um site onde programadores guardam e compartilham o código dos seus projetos. ',
-      linkExterno(i.link, 'Ver este projeto no GitHub'), `. A análise foi feita na versão ${String(r.origem.commit || '').slice(0, 7)}; o projeto pode ter mudado depois.`),
+      linkExterno(i.link, 'Ver este projeto no GitHub'), `. A análise foi feita na versão ${String(r.origem.commit || '').slice(0, 7)}.`),
     h('ol', { class: 'passos' },
       h('li', null, h('h4', null, 'Abra o PowerShell na pasta do seu projeto'),
         h('p', null, 'No Windows, abra a pasta do projeto, clique na barra de endereço, digite powershell e aperte Enter.'),
@@ -223,7 +233,7 @@ function confirmarTeste(r) {
     h('p', null, `Categoria: ${e.categoria}. ${e.como}`),
     h('p', null, `Serão ${e.rodadas} rodadas (${e.conversas} conversas com o Claude) e um julgamento às cegas. Pode levar vários minutos.`),
     h('p', null, `Custo estimado: no máximo ${dolar(e.limiteUSD)} `, ajuda('custo'), ' O gasto real costuma ser menor que esse limite.'),
-    h('p', { class: 'caixa alerta' }, 'Durante o teste, o plugin roda de verdade no seu computador, inclusive os programas que ele traz.'),
+    h('p', { class: 'caixa alerta' }, 'O Claude vai seguir as instruções deste item de verdade, mas sem poder rodar programas, acessar a internet ou abrir sua pasta de usuário. Essa proteção reduz o risco, não acaba com ele.'),
     extra && h('p', { class: 'caixa ruim' },
       h('label', null, marca, r.scan.erro
         ? ' O SkillSpector não funcionou nesta análise. Li o relatório e quero testar mesmo assim.'
@@ -262,7 +272,16 @@ for (const b of document.querySelectorAll('[data-aba]')) b.addEventListener('cli
 
 /* ---------- tela Avaliar ---------- */
 
-const SELOS_VEREDITO = { Manter: 'bom', 'Manter, provisório': 'alerta', Descartar: 'ruim' };
+const SELOS_VEREDITO = { Manter: 'bom', 'Manter, provisório': 'alerta', Descartar: 'ruim', 'Análise incompleta': 'alerta' };
+const textoDaNota = (n) => (n === null || n === undefined ? 'Sem nota' : `Nota ${n} de 5`);
+
+// Inicia uma nova análise da versão atual.
+async function reavaliar(id) {
+  await api(`/api/relatorios/${id}/reavaliar`, 'POST', {});
+  if (janela.open) fecharJanela();
+  await mostrarAvaliar();
+}
+const botaoReavaliar = (id, texto = 'Reavaliar') => botao(texto, tentar(() => reavaliar(id)));
 const selo = (texto, classe = '') => h('span', { class: `selo ${classe}` }, texto);
 
 function linhaRelatorio(r, depois) {
@@ -271,7 +290,7 @@ function linhaRelatorio(r, depois) {
     h('div', null,
       h('h3', null, r.nome),
       h('p', { class: 'suave pequeno' }, `${r.repo} · analisado em ${data(r.criadoEm)}`),
-      h('p', null, selo(r.veredito, SELOS_VEREDITO[r.veredito] || ''), ` Nota ${r.nota} de 5`),
+      h('p', null, selo(r.veredito, SELOS_VEREDITO[r.veredito] || ''), ` ${textoDaNota(r.nota)}`),
       r.decisao && h('div', { class: 'botoes', role: 'group', 'aria-label': `Mudar a escolha de ${r.nome}` },
         decisoes.map(([v, texto]) => botao(texto, tentar(async () => {
           await api(`/api/relatorios/${r.id}/decisao`, 'POST', { decisao: v });
@@ -433,17 +452,37 @@ const bloco = (titulo, conteudo) => [h('h3', null, titulo), conteudo];
 const SELOS_SEGURANCA = { Seguro: 'bom', 'Seguro com ressalvas': 'alerta', 'Não instalar': 'ruim' };
 const NIVEIS = { critico: ['Crítico', 'ruim'], atencao: ['Atenção', 'alerta'], informativo: ['Informativo', ''] };
 
+function secaoFixas(r) {
+  const v = r.verificacoes;
+  if (!v) return bloco('Verificações fixas do app', h('p', { class: 'caixa alerta' }, 'Este relatório é antigo e não passou por elas. Reavalie.'));
+  const nomes = { critico: ['Crítico', 'ruim'], grave: ['Grave', 'alerta'], atencao: ['Atenção', ''] };
+  return bloco('Verificações fixas do app', [
+    h('p', { class: 'suave pequeno' }, 'Regras escritas no app, que não dependem de IA. Crítico leva a Descartar, grave impede o teste e atenção só informa.'),
+    v.achados.length ? h('div', null, v.achados.map((x) => h('div', { class: `caixa ${nomes[x.nivel][1]}` },
+      h('h4', null, `${nomes[x.nivel][0]}: ${x.arquivo}${x.linha ? `, linha ${x.linha}` : ''}${x.dentroDoItem ? '' : ' (fora do item)'}`),
+      h('p', null, x.explicacao),
+      x.linha ? h('p', { class: 'pequeno' }, h('code', null, x.trecho)) : null)))
+      : h('p', { class: 'suave' }, 'Nenhum achado nas regras fixas. Isso não prova que é seguro.'),
+    v.achadosCortados ? h('p', { class: 'pequeno suave' }, `Há mais ${v.achadosCortados} achado(s) de menor gravidade que não aparecem aqui.`) : null,
+  ]);
+}
+
 function secaoSeguranca(r) {
   const a = r.auditoria;
   const s = r.scan;
+  // Sem verde quando a análise está incompleta ou o app achou um risco crítico ou grave.
+  const semVerde = !r.verificacoes || (r.incompleto || []).length || r.verificacoes.achados.some((x) => x.nivel !== 'atencao');
+  const classe = semVerde && a.veredito_seguranca === 'Seguro' ? '' : SELOS_SEGURANCA[a.veredito_seguranca];
   return secao('3. Segurança',
     h('div', { class: 'grade' },
-      medida('Veredito de segurança', a.veredito_seguranca, 'seguranca', SELOS_SEGURANCA[a.veredito_seguranca]),
+      medida('Veredito da auditoria (IA)', a.veredito_seguranca, 'seguranca', classe),
       medida('Risco no SkillSpector', s.erro ? 'não rodou' : `${s.pontuacao} de 100`, 'skillspector')),
     h('p', null, a.justificativa_veredito),
+    secaoFixas(r),
     s.erro
       ? h('p', { class: 'caixa alerta' }, s.erro)
       : h('p', { class: 'suave pequeno' }, `SkillSpector: severidade ${s.severidade}, recomendação ${s.recomendacao}, ${s.total} achado(s). Rodou sem usar modelo de IA.`),
+    s.cortados ? h('p', { class: 'caixa alerta' }, `${s.cortados} alerta(s) de menor gravidade do SkillSpector foram cortados e não passaram pela auditoria.`) : null,
     bloco('Achados da auditoria', a.achados.length ? h('div', null, a.achados.map((x) => h('div', { class: `caixa ${NIVEIS[x.nivel][1] || ''}` },
       h('h4', null, `${NIVEIS[x.nivel][0]}: ${x.arquivo || 'geral'}${x.linha ? `, linha ${x.linha}` : ''}`),
       h('p', null, h('strong', null, 'O que faz: '), x.o_que_faz),
@@ -462,13 +501,14 @@ function secaoTeste(r) {
     h('p', null, 'Primeiro, o app baixou uma cópia do projeto sem rodar nada dele. Depois o SkillSpector examinou os arquivos e o Claude fez uma auditoria apenas lendo.'),
   ];
   const acao = r.bloqueio.bloqueios.length
-    ? h('div', { class: 'caixa alerta' }, h('p', null, h('strong', null, 'O teste prático está bloqueado:')), lista(r.bloqueio.bloqueios))
+    ? h('div', { class: 'caixa alerta' }, h('p', null, h('strong', null, 'O teste prático está bloqueado:')), lista(r.bloqueio.bloqueios),
+      r.bloqueio.programas.length ? h('details', null, h('summary', null, 'Ver o que impede o teste'), lista(r.bloqueio.programas)) : null)
     : h('div', null, botao(t ? 'Refazer o teste prático' : 'Fazer o teste prático', () => confirmarTeste(r), { class: 'principal' }),
       h('p', { class: 'suave pequeno' }, `Teste opcional. Custo máximo estimado: ${dolar(r.estimativa.limiteUSD)}.`, ' ', ajuda('custo')));
   if (!t) return secao('4. O que foi testado e como', como, h('p', null, 'O teste prático ainda não foi feito.'), acao);
   return secao('4. O que foi testado e como', como,
     h('p', null, h('strong', null, `Teste prático de ${t.titulo}. `), t.como),
-    h('p', null, `Quatro rodadas na ordem A1, B1, A2, B2. A = sem o plugin, B = com o plugin. Todas usaram o modelo ${t.modelo} no esforço ${t.esforco}, em pastas novas. Instalar pacotes (npm, npx, pip) ficou bloqueado nas rodadas A e B.`),
+    h('p', null, `Quatro rodadas na ordem A1, B1, A2, B2. A = sem o plugin, B = com o plugin. Todas usaram o modelo ${t.modelo} no esforço ${t.esforco}, em pastas novas. Nas rodadas A e B, o Claude só podia ler e escrever arquivos da pasta do teste: não podia rodar programas nem acessar a internet.`),
     h('details', null, h('summary', null, 'Ver o pedido feito ao Claude'), t.pedidos.map((p, i) => h('p', null, t.pedidos.length > 1 ? `Conversa ${i + 1}: ` : '', p))),
     h('p', null, 'No fim, o Claude comparou as entregas sem saber qual tinha o plugin.'),
     !t.completo && h('p', { class: 'caixa ruim' }, t.motivo),
@@ -515,7 +555,7 @@ function secaoNotas(r) {
   return secao('6. Notas e veredito',
     h('p', { class: `caixa veredito ${SELOS_VEREDITO[v.veredito] || ''}` }, v.veredito),
     h('div', { class: 'grade' },
-      medida(v.origemNota === 'teste' ? 'Nota do avaliador (teste)' : 'Nota do avaliador (só auditoria)', `${v.nota} de 5`, 'nota'),
+      medida(v.origemNota === 'teste' ? 'Nota do avaliador (teste)' : 'Nota do avaliador (sem teste)', v.nota === null ? 'sem nota' : `${v.nota} de 5`, 'nota'),
       medida('Nota do SkillSpector', r.scan.erro ? 'não rodou' : `${r.scan.pontuacao} de 100`, 'skillspector'),
       t && t.completo && medida('Qualidade média sem (A)', `${numero(t.mediaA)} de 5`, 'qualidade'),
       t && t.completo && medida('Qualidade média com (B)', `${numero(t.mediaB)} de 5`, 'qualidade')),
@@ -539,7 +579,9 @@ function secaoLimites(r) {
     'A auditoria é feita por um modelo de IA e o SkillSpector usa padrões. Os dois podem errar.',
     'O teste usa um exemplo pequeno e uma só categoria. Não mostra todos os usos.',
     'São só 2 rodadas de cada; pode variar.',
-    'No teste, instalar pacotes fica bloqueado e servidores MCP do plugin podem não ser carregados.',
+    'Só itens feitos de texto e imagens podem ser testados. Itens com programas, ganchos ou servidores não são testados.',
+    'No teste, o Claude não roda programas. Instruções que dependem disso não são avaliadas.',
+    'As verificações fixas procuram padrões conhecidos. Um ataque escrito de outro jeito pode passar.',
     'Plugins que agem sem aparecer (por exemplo, só mudando instruções) podem contar como não acionados.',
   ];
   return secao('7. Limites da análise',
@@ -573,8 +615,14 @@ async function mostrarRelatorio(id, subir = true) {
   const o = r.origem;
   const rolagem = window.scrollY;
   tela.replaceChildren(
-    botao('Voltar', tentar(() => irPara(aba))),
+    h('div', { class: 'botoes' }, botao('Voltar', tentar(() => irPara(aba))), botaoReavaliar(r.id)),
     h('h2', null, r.item.nome, ' ', selo(r.veredito.veredito, SELOS_VEREDITO[r.veredito.veredito] || '')),
+    ...((r.incompleto || []).length ? [h('div', { class: 'cartao alerta' },
+      h('h3', null, 'Análise incompleta'),
+      h('p', null, 'Não considere este item seguro. Ficou faltando:'),
+      lista(r.incompleto.slice(0, 30)),
+      r.incompleto.length > 30 ? h('p', null, `E mais ${r.incompleto.length - 30}.`) : null,
+      botaoReavaliar(r.id, 'Reavaliar agora'))] : []),
     secao('1. O que é',
       h('p', null, a.o_que_e),
       bloco('O que faz', h('p', null, a.o_que_faz)),

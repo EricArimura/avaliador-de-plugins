@@ -86,7 +86,7 @@ test('fluxo completo com o claude simulado: avaliar, testar, escolher e apagar',
   assert.deepStrictEqual(r.teste.rodadas.map((x) => [x.testes.aprovados, x.testes.total]), [[4, 4], [4, 4], [4, 4], [4, 4]]);
   assert.deepStrictEqual(r.teste.rodadas.map((x) => x.acionado), [false, true, false, true]);
   assert.strictEqual(r.veredito.veredito, 'Manter');
-  const rodadas = pedidos.filter((p) => p.args.includes('stream-json'));
+  const rodadas = pedidos.filter((p) => p.args.includes('--settings'));
   assert.strictEqual(rodadas.length, 4);
   assert.ok(rodadas.every((p) => p.envExtra.CLAUDE_CODE_DISABLE_AUTO_MEMORY === '1' && !p.args.includes('--plugin-dir')));
   const julgamento = pedidos.at(-1);

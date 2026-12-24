@@ -28,7 +28,24 @@ const auditoriaExemplo = (extra = {}) => ({
   ...extra,
 });
 
-const scanExemplo = () => ({ pontuacao: 0, severidade: 'LOW', recomendacao: 'SAFE', total: 0, achados: [] });
+const scanExemplo = () => ({ pontuacao: 0, severidade: 'LOW', recomendacao: 'SAFE', total: 0, cortados: 0, achados: [] });
+
+// Linhas do stream-json de uma leitura completa de todos os arquivos da pasta.
+function leituras(pasta) {
+  const linhas = [];
+  let n = 0;
+  const andar = (p) => {
+    for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+      const cheio = path.join(p, e.name);
+      if (e.isDirectory()) { andar(cheio); continue; }
+      const id = `r${n++}`;
+      linhas.push(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Read', input: { file_path: cheio, limit: 100000 } }] } }));
+      linhas.push(JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id }] } }));
+    }
+  };
+  andar(pasta);
+  return linhas;
+}
 
 const linhaResultado = (extra) => JSON.stringify({ type: 'result', subtype: 'success', is_error: false, duration_ms: 42000, total_cost_usd: 0.11, result: 'ok', ...extra });
 
@@ -48,13 +65,15 @@ function resolverCodigo(pasta) {
 }
 
 // comPlugin: se as rodadas B usam a skill. auditoria: campos para sobrescrever.
-function claudeSimulado({ auditoria = {}, comPlugin = true, pedidos = [] } = {}) {
+function claudeSimulado({ auditoria = {}, comPlugin = true, pedidos = [], ler = true } = {}) {
   return async (pedido) => {
     pedidos.push(pedido);
     const { args, entrada, cwd } = pedido;
     const ok = (stdout) => ({ codigo: 0, stdout, stderr: '', motivo: null });
-    if (args.includes('--add-dir')) {
-      return ok(linhaResultado({ total_cost_usd: 0.21, structured_output: auditoriaExemplo(auditoria) }));
+    if (args[0] === '--version') return ok('2.1.351 (Claude Code)\n');
+    if (args.includes('--add-dir') && args.includes('--json-schema')) {
+      const pasta = args[args.indexOf('--add-dir') + 1];
+      return ok([...(ler ? leituras(pasta) : []), linhaResultado({ total_cost_usd: 0.21, structured_output: auditoriaExemplo(auditoria) })].join('\n'));
     }
     if (args.includes('--json-schema')) {
       // Julgamento: dá nota maior a quem anotou a solução como "cuidadosa".
@@ -86,4 +105,4 @@ async function baixarSimulado(origem, destino) {
   return { commit: 'a'.repeat(40), bytes: 100 };
 }
 
-module.exports = { claudeSimulado, baixarSimulado, scanExemplo, auditoriaExemplo };
+module.exports = { leituras, claudeSimulado, baixarSimulado, scanExemplo, auditoriaExemplo };

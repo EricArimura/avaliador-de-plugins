@@ -70,7 +70,8 @@ input[type="text"] { width: 100%; min-height: 2.9rem; padding: .5rem .75rem; bor
 .bom { background: var(--bom-fundo); color: var(--bom); }
 .alerta { background: var(--alerta-fundo); color: var(--alerta); }
 .ruim { background: var(--ruim-fundo); color: var(--ruim); }
-.caixa { border-radius: .5rem; padding: .75rem 1rem; margin: .5rem 0; }
+.caixa { border-radius: .5rem; padding: .75rem 1rem; margin: .5rem 0; border: 1px solid var(--linha); }
+.caixa code { white-space: pre-wrap; word-break: break-all; }
 
 .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .6rem; margin: .5rem 0; }
 .medida { position: relative; border: 1px solid var(--linha); border-radius: .6rem; padding: .6rem 2.75rem .6rem .75rem; }
