@@ -60,7 +60,7 @@ Baseadas nas decisões do Eric em quatro testes reais: segurança, depois utilid
 
 ## Telas
 - **Avaliar**: um campo só, exemplos e estado dos programas. Durante o trabalho, etapas com progresso e tempo.
-- **Relatório**, nesta ordem: 1 O que é; 2 Antes de usar; 3 Segurança; 4 O que foi testado e como; 5 Números; 6 Notas e veredito; 7 Limites da análise; 8 "Deseja instalar?" no fim de tudo.
+- **Relatório**: resumo no topo (o que é, veredito, riscos, contas exigidas, notas). Abaixo, seções recolhidas, nesta ordem: 1 O que é; 2 Antes de usar; 3 Segurança; 4 O que foi testado e como; 5 Números; 6 Notas e veredito; 7 Limites da análise; 8 "Deseja instalar?" no fim de tudo.
 - **Abas**: "Vou instalar" (Sim), "Não quero" (Não), "Talvez". Itens podem trocar de aba. Relatório sem decisão aparece em "Avaliar", em "Aguardando sua decisão".
 - **"?"** pequeno, no canto superior direito de cada item medido: o que é, para que serve, se maior ou menor é melhor. Abre com clique, toque ou teclado e fecha com Esc.
 - **Custo (US$)**: explicar que é estimativa a preço de API; na assinatura consome o limite do plano.

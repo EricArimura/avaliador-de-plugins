@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const auditoriaExemplo = (extra = {}) => ({
+  resumo_frase: 'Uma skill que guarda anotações do projeto.',
+  resumo_riscos: ['Pode gastar um pouco mais do seu limite.'],
   o_que_e: 'Uma skill que guarda anotações úteis do projeto.',
   o_que_faz: 'Cria um arquivo de notas e o consulta antes de trabalhar.',
   finalidade: 'Evitar repetir erros entre uma conversa e outra.',

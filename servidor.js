@@ -13,6 +13,7 @@ const { lerLink, lerNome } = require('./lib/validacao');
 const { localizar } = require('./lib/processos');
 const { motivosDeBloqueio, estimativa } = require('./lib/testeAB');
 const { montarPassos } = require('./lib/instalacao');
+const { montarResumo } = require('./lib/resumo');
 
 const PUBLICOS = {
   '/': ['index.html', 'text/html'],
@@ -92,6 +93,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     return {
       ...r,
       copia: dados.tamanhoComAnteriores(r.id), // inclui as avaliações antigas do mesmo item
+      resumo: montarResumo(r),
       bloqueio: motivosDeBloqueio(r),
       estimativa: estimativa(r.auditoria.categoria_teste),
       instalacao: montarPassos(r, {

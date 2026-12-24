@@ -79,6 +79,7 @@ const AJUDA = {
   negadas: ['Ações que o Claude tentou e foram bloqueadas.', 'Mostrar se algo tentou fazer o que não devia. No teste, o Claude só pode mexer em arquivos da pasta do teste.', 'Menor é melhor.'],
   qualidade: ['Nota de 1 a 5 para cada entrega, dada sem saber qual usou o plugin.', 'Evitar que o nome do plugin influencie a avaliação.', 'Maior é melhor.'],
   estrelas: ['Quantas pessoas marcaram o repositório no GitHub.', 'Dar uma ideia de popularidade. Não garante segurança.', 'Maior costuma indicar mais uso.'],
+  pratico: ['Quatro rodadas do Claude: duas sem o item e duas com ele.', 'Ver se ele ajuda de verdade. Itens com programas ou que pedem conta não são testados.', 'Feito é melhor: a nota passa a vir de um resultado real.'],
   tamanho: ['Espaço que a cópia baixada ocupa no seu computador.', 'Ajudar a decidir quando apagar.', 'Menor ocupa menos espaço.'],
 };
 
@@ -298,7 +299,7 @@ function linhaRelatorio(r, depois) {
         }), { 'aria-pressed': String(r.decisao === v) })))),
     h('div', { class: 'botoes' },
       botao('Abrir relatório', tentar(() => mostrarRelatorio(r.id)), { class: 'principal' }),
-      r.decisao === 'sim' && botao('Passo a passo', tentar(async () => abrirPassoAPasso(await api(`/api/relatorios/${r.id}`)))),
+      r.decisao === 'sim' && botao('Passo a passo', tentar(async () => abrirInstalacao(await api(`/api/relatorios/${r.id}`)))),
       r.copia.existe && botao(`Apagar cópia (${tamanho(r.copia.bytes)})`, () => confirmarApagar(r.id, r.nome, r.copia.bytes, depois), { class: 'perigo' })));
 }
 
@@ -447,7 +448,45 @@ async function atualizarTrabalho() {
 
 /* ---------- relatório ---------- */
 
-const secao = (titulo, ...conteudo) => h('section', { class: 'cartao' }, h('h2', null, titulo), ...conteudo);
+// Seção recolhida: a pessoa abre só o que quiser ler.
+const secao = (titulo, ...conteudo) => h('details', { class: 'cartao detalhe' }, h('summary', null, h('h3', null, titulo)), ...conteudo);
+const listaDeRiscos = (riscos) => h('ul', { class: 'riscos' }, riscos.map((x) => h('li', { class: x.nivel }, x.texto)));
+
+// O essencial, sempre visível no topo.
+function cartaoResumo(r) {
+  const s = r.resumo;
+  const v = r.veredito;
+  return h('section', { class: 'cartao resumo' },
+    h('h2', null, r.item.nome),
+    h('p', null, s.frase),
+    h('div', { class: `caixa ${SELOS_VEREDITO[v.veredito] || ''}` },
+      h('p', { class: 'veredito' }, v.veredito), h('p', null, s.significado)),
+    h('h3', null, 'Antes de instalar, saiba que:'),
+    s.riscos.length ? listaDeRiscos(s.riscos) : h('p', null, 'Nenhum risco foi encontrado. Mesmo assim, nenhuma análise dá certeza total.'),
+    s.maisAtencao ? h('p', { class: 'pequeno' }, `${s.maisAtencao === 1 ? 'Há mais 1 ponto' : `Há mais ${s.maisAtencao} pontos`} de atenção em "Segurança", abaixo.`) : null,
+    s.contas.length ? h('p', null, h('strong', null, 'Você vai precisar de: '), s.contas.join(' ')) : null,
+    h('div', { class: 'grade' },
+      medida('Nota do avaliador', v.nota === null ? 'sem nota' : `${v.nota} de 5`, 'nota'),
+      medida('Risco no SkillSpector', r.scan.erro ? 'não rodou' : `${r.scan.pontuacao} de 100`, 'skillspector'),
+      medida('Teste prático', r.teste ? (r.teste.completo ? 'feito' : 'não terminou') : r.bloqueio.bloqueios.length ? 'não é possível' : 'não feito', 'pratico')),
+    (r.incompleto || []).length ? h('div', { class: 'botoes' }, botaoReavaliar(r.id, 'Reavaliar agora')) : null,
+    !r.teste && !r.bloqueio.bloqueios.length ? h('div', { class: 'botoes' }, botao('Fazer o teste prático', () => confirmarTeste(r))) : null);
+}
+
+// Quem quer instalar precisa passar pelos riscos, mesmo que não tenha lido o relatório.
+function abrirInstalacao(r) {
+  const { riscos } = r.resumo;
+  if (!riscos.length) { abrirPassoAPasso(r); return; }
+  const seguir = botao('Ver o passo a passo', () => abrirPassoAPasso(r), { class: 'principal', disabled: true });
+  const marca = h('input', { type: 'checkbox', id: 'li-riscos', onchange: () => { seguir.disabled = !marca.checked; } });
+  abrirJanela(
+    h('h2', { id: 'janela-titulo', tabindex: '-1', autofocus: true }, `Antes de instalar: ${r.item.nome}`),
+    h('p', { class: `caixa ${SELOS_VEREDITO[r.veredito.veredito] || ''}` }, h('strong', null, `${r.veredito.veredito}. `), r.resumo.significado),
+    listaDeRiscos(riscos),
+    r.auditoria.configuracao_segura.length ? h('details', null, h('summary', null, 'Como usar com mais segurança'), lista(r.auditoria.configuracao_segura)) : null,
+    h('label', { class: 'marcar', for: 'li-riscos' }, marca, ' Li os pontos acima e quero continuar.'),
+    h('div', { class: 'botoes' }, seguir, botao('Voltar', fecharJanela)));
+}
 const bloco = (titulo, conteudo) => [h('h3', null, titulo), conteudo];
 const SELOS_SEGURANCA = { Seguro: 'bom', 'Seguro com ressalvas': 'alerta', 'Não instalar': 'ruim' };
 const NIVEIS = { critico: ['Crítico', 'ruim'], atencao: ['Atenção', 'alerta'], informativo: ['Informativo', ''] };
@@ -471,6 +510,13 @@ function secaoSeguranca(r) {
   const a = r.auditoria;
   const s = r.scan;
   // Sem verde quando a análise está incompleta ou o app achou um risco crítico ou grave.
+  const cartaoAchado = (x) => h('div', { class: `caixa ${NIVEIS[x.nivel][1] || ''}` },
+    h('h4', null, `${NIVEIS[x.nivel][0]}: ${x.arquivo || 'geral'}${x.linha ? `, linha ${x.linha}` : ''}`),
+    h('p', null, h('strong', null, 'O que faz: '), x.o_que_faz),
+    h('p', null, h('strong', null, 'Por que importa: '), x.por_que_importa),
+    h('p', null, h('strong', null, 'Como reduzir: '), x.como_reduzir || 'não há solução indicada'));
+  const principais = a.achados.filter((x) => x.nivel !== 'informativo');
+  const informativos = a.achados.filter((x) => x.nivel === 'informativo');
   const semVerde = !r.verificacoes || (r.incompleto || []).length || r.verificacoes.achados.some((x) => x.nivel !== 'atencao');
   const classe = semVerde && a.veredito_seguranca === 'Seguro' ? '' : SELOS_SEGURANCA[a.veredito_seguranca];
   return secao('3. Segurança',
@@ -483,12 +529,9 @@ function secaoSeguranca(r) {
       ? h('p', { class: 'caixa alerta' }, s.erro)
       : h('p', { class: 'suave pequeno' }, `SkillSpector: severidade ${s.severidade}, recomendação ${s.recomendacao}, ${s.total} achado(s). Rodou sem usar modelo de IA.`),
     s.cortados ? h('p', { class: 'caixa alerta' }, `${s.cortados} alerta(s) de menor gravidade do SkillSpector foram cortados e não passaram pela auditoria.`) : null,
-    bloco('Achados da auditoria', a.achados.length ? h('div', null, a.achados.map((x) => h('div', { class: `caixa ${NIVEIS[x.nivel][1] || ''}` },
-      h('h4', null, `${NIVEIS[x.nivel][0]}: ${x.arquivo || 'geral'}${x.linha ? `, linha ${x.linha}` : ''}`),
-      h('p', null, h('strong', null, 'O que faz: '), x.o_que_faz),
-      h('p', null, h('strong', null, 'Por que importa: '), x.por_que_importa),
-      h('p', null, h('strong', null, 'Como reduzir: '), x.como_reduzir || 'não há solução indicada')))) : h('p', { class: 'suave' }, 'Nenhum achado.')),
-    a.avaliacao_skillspector.length ? bloco('O que a auditoria achou dos alertas do SkillSpector', h('ul', null, a.avaliacao_skillspector.map((x) => h('li', null,
+    bloco('Achados da auditoria', principais.length ? h('div', null, principais.map(cartaoAchado)) : h('p', { class: 'suave' }, 'Nenhum achado de risco.')),
+    informativos.length ? h('details', null, h('summary', null, `Ver observações sem risco (${informativos.length})`), informativos.map(cartaoAchado)) : null,
+    a.avaliacao_skillspector.length ? h('details', null, h('summary', null, 'Ver o que a auditoria achou dos alertas do SkillSpector'), h('ul', null, a.avaliacao_skillspector.map((x) => h('li', null,
       h('strong', null, `${x.regra} (${x.arquivo}): ${x.avaliacao}. `), x.motivo)))) : null,
     !s.erro && s.achados.length ? h('details', null, h('summary', null, `Ver os alertas originais do SkillSpector (${s.total})`),
       h('ul', null, s.achados.map((x) => h('li', null, `${x.severidade}: ${x.titulo} (${x.arquivo}${x.linha ? `, linha ${x.linha}` : ''})`)))) : null,
@@ -584,7 +627,10 @@ function secaoLimites(r) {
     'As verificações fixas procuram padrões conhecidos. Um ataque escrito de outro jeito pode passar.',
     'Plugins que agem sem aparecer (por exemplo, só mudando instruções) podem contar como não acionados.',
   ];
+  const faltou = r.incompleto || [];
   return secao('7. Limites da análise',
+    faltou.length ? h('div', { class: 'caixa alerta' }, h('strong', null, 'O que ficou sem análise:'), lista(faltou.slice(0, 30)),
+      faltou.length > 30 ? h('p', null, `E mais ${faltou.length - 30}.`) : null) : null,
     lista(limites),
     bloco('Arquivos que a auditoria não leu', lista(r.auditoria.arquivos_nao_lidos, 'A auditoria não informou arquivos deixados de fora.')),
     r.copia.existe
@@ -596,7 +642,7 @@ function secaoPergunta(r) {
   const escolher = (decisao) => tentar(async () => {
     const novo = await api(`/api/relatorios/${r.id}/decisao`, 'POST', { decisao });
     await mostrarRelatorio(r.id, false);
-    if (decisao === 'sim') abrirPassoAPasso(novo);
+    if (decisao === 'sim') abrirInstalacao(novo);
     else avisar(decisao === 'nao' ? 'Guardado em "Não quero".' : 'Guardado em "Talvez".');
   });
   return h('section', { class: 'cartao pergunta' },
@@ -616,13 +662,9 @@ async function mostrarRelatorio(id, subir = true) {
   const rolagem = window.scrollY;
   tela.replaceChildren(
     h('div', { class: 'botoes' }, botao('Voltar', tentar(() => irPara(aba))), botaoReavaliar(r.id)),
-    h('h2', null, r.item.nome, ' ', selo(r.veredito.veredito, SELOS_VEREDITO[r.veredito.veredito] || '')),
-    ...((r.incompleto || []).length ? [h('div', { class: 'cartao alerta' },
-      h('h3', null, 'Análise incompleta'),
-      h('p', null, 'Não considere este item seguro. Ficou faltando:'),
-      lista(r.incompleto.slice(0, 30)),
-      r.incompleto.length > 30 ? h('p', null, `E mais ${r.incompleto.length - 30}.`) : null,
-      botaoReavaliar(r.id, 'Reavaliar agora'))] : []),
+    cartaoResumo(r),
+    h('h2', { class: 'titulo-detalhes' }, 'Detalhes da análise'),
+    h('p', { class: 'suave pequeno' }, 'Toque em um título para abrir.'),
     secao('1. O que é',
       h('p', null, a.o_que_e),
       bloco('O que faz', h('p', null, a.o_que_faz)),
@@ -660,21 +702,32 @@ document.getElementById('desligar').addEventListener('click', tentar(async () =>
   clearTimeout(relogio);
   if (janela.open) janela.close();
   document.querySelector('.topo').hidden = true;
-  const minutos = Math.round(esperaMs / 60000);
+  const fim = Date.now() + esperaMs;
+  const contador = h('strong', { class: 'contador', role: 'timer', 'aria-live': 'off' });
   const caixa = h('div', { class: 'cartao' },
     h('h2', null, 'App desligado'),
     h('p', null, 'Seus relatórios estão salvos. Pode fechar esta aba.'),
-    h('p', null, `Foi sem querer? Dá para ligar de novo por aqui durante ${minutos} minutos.`),
+    h('p', null, 'Foi sem querer? Você ainda pode ligar de novo por aqui. Tempo restante:'),
+    contador,
     h('div', { class: 'botoes' }, botao('Ligar de novo', tentar(async () => {
       await api('/api/ligar', 'POST', {});
       window.location.reload();
     }), { class: 'principal' })));
   // Fica fora da "tela": uma resposta atrasada não pode cobrir este aviso.
   tela.hidden = true;
-  tela.after(h('div', { class: 'miolo', role: 'status' }, caixa));
-  setTimeout(() => caixa.replaceChildren(
-    h('h2', null, 'App desligado'),
-    h('p', null, 'Seus relatórios estão salvos. Para usar de novo, abra o iniciar.cmd.')), esperaMs);
+  tela.after(h('div', { class: 'miolo' }, caixa));
+  // Usa a hora certa do fim, porque o navegador atrasa contagens em abas escondidas.
+  const contar = () => {
+    const falta = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+    contador.textContent = `${Math.floor(falta / 60)}:${String(falta % 60).padStart(2, '0')}`;
+    if (falta) return;
+    clearInterval(passo);
+    caixa.replaceChildren(
+      h('h2', null, 'App desligado'),
+      h('p', null, 'Seus relatórios estão salvos. Para usar de novo, abra o iniciar.cmd.'));
+  };
+  const passo = setInterval(contar, 1000);
+  contar();
 }));
 
 tentar(mostrarAvaliar)();
