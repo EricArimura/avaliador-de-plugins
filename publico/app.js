@@ -573,7 +573,8 @@ function secaoTeste(r) {
   return secao('teste', '4. O que foi testado e como', como,
     h('p', null, h('strong', null, `Teste prático de ${t.titulo}. `), t.como),
     h('p', null, `Quatro rodadas na ordem A1, B1, A2, B2. A = sem o plugin, B = com o plugin. Todas usaram o modelo ${t.modelo} no esforço ${t.esforco}, em pastas novas. Nas rodadas A e B, o Claude só podia ler e escrever arquivos da pasta do teste: não podia rodar programas nem acessar a internet.`),
-    h('details', null, h('summary', null, 'Ver o pedido feito ao Claude'), t.pedidos.map((p, i) => h('p', null, t.pedidos.length > 1 ? `Conversa ${i + 1}: ` : '', p))),
+    h('details', null, h('summary', null, 'Ver o pedido feito ao Claude'), t.pedidos.map((p, i) => h('p', null, t.pedidos.length > 1 ? `Conversa ${i + 1}: ` : '', p)),
+      t.fraseDeUso ? h('p', null, 'Nas rodadas com o item, cada pedido termina com: ', t.fraseDeUso) : null),
     h('p', null, 'No fim, o Claude comparou as entregas sem saber qual tinha o plugin.'),
     !t.completo && h('p', { class: 'caixa ruim' }, t.motivo),
     acao);

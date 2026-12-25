@@ -124,6 +124,37 @@ Se você instalou um programa com o avaliador aberto, clique em **Desligar o app
 
 Baixe o ZIP novo e extraia em outra pasta. Para manter os seus relatórios, copie a pasta `dados` da versão antiga para a nova. Depois, abra o `iniciar.cmd` da pasta nova.
 
+## Usar como plugin do Claude Code
+
+Em vez de abrir o app, você também pode pedir a avaliação dentro do Claude Code. No Claude Code, rode um comando de cada vez:
+
+```
+/plugin marketplace add EricArimura/avaliador-de-plugins
+```
+
+```
+/plugin install avaliador@avaliador-de-plugins
+```
+
+Depois, há dois comandos:
+
+- `/avaliador:avaliar [nome ou link do GitHub]`: avalia o item e mostra o resumo na conversa. Usa o limite do seu plano (teto de US$ 1,50 por auditoria).
+- `/avaliador:abrir`: abre o app, com o relatório completo e o teste prático, em `http://127.0.0.1:4318`. Só no Windows o navegador abre sozinho.
+
+O plugin ainda precisa do **Node**, do **Git** e do **SkillSpector** no computador (passos 2 e 3 acima).
+
+Os relatórios do plugin ficam na pasta `avaliador-de-plugins`, dentro da sua pasta de usuário. Ela continua lá se você remover o plugin. O app aberto pelo `iniciar.cmd` usa outra pasta, então um não mostra os relatórios do outro.
+
+Para atualizar o plugin, rode estes dois comandos:
+
+```
+/plugin marketplace update avaliador-de-plugins
+```
+
+```
+/reload-plugins
+```
+
 ## Como abrir
 
 No Windows, dê um duplo clique em `iniciar.cmd`. O navegador abre em `http://127.0.0.1:4317`. A janela preta fecha sozinha e o app continua ligado, escondido. Para desligar, use o botão **Desligar o app**, no alto da página. Se foi sem querer, o botão **Ligar de novo** funciona por 5 minutos; depois disso, abra o `iniciar.cmd`. Se você só fechar a aba, ele se desliga sozinho depois de 30 minutos, quando não há avaliação em andamento.
@@ -144,7 +175,9 @@ Antes de qualquer IA, o app procura sinais conhecidos de risco: instruções que
 
 ## Quando o teste prático é permitido
 
-Só para itens feitos de texto e imagens. Se houver programas, ganchos ou servidores, o teste fica bloqueado: seria preciso um ambiente isolado, que o app ainda não tem. Durante o teste, o Claude só lê e escreve arquivos; não roda programas, não acessa a internet e não abre a sua pasta de usuário.
+Só para itens feitos de texto e imagens. Se houver programas, ganchos ou servidores, o teste fica bloqueado: seria preciso um ambiente isolado, que o app ainda não tem. Durante o teste, o Claude só lê e escreve arquivos; não roda programas, não acessa a internet e não abre a sua pasta de usuário. Nas rodadas com o item, o pedido cita o nome dele, porque o Claude nem sempre usa uma skill por conta própria.
+
+Itens que precisam gravar na pasta `.claude` do projeto, como alguns de memória, ainda não podem ser testados: o Claude Code protege essa pasta, e o app não afrouxa essa proteção.
 
 ## Como o veredito é decidido
 
@@ -154,7 +187,7 @@ As regras ficam no código (`lib/veredito.js`), não no modelo. A ordem de impor
 |---|---|
 | Achado crítico (do app ou da auditoria) ou "Não instalar" | Descartar (sem teste) |
 | Falta examinar algo importante, ou o SkillSpector falhou | Análise incompleta (sem nota) |
-| Sem teste, teste incompleto ou plugin não acionado | Não testado na prática |
+| Sem teste, teste incompleto, plugin não acionado, ou sem ganho porque o teste barrou uma gravação do item | Não testado na prática |
 | Nota 1 ou 2 | Descartar |
 | Nota 3 | Manter, provisório, só com um ganho que as rodadas sem o plugin não tiveram; senão Descartar |
 | Nota 4 | Manter, provisório |

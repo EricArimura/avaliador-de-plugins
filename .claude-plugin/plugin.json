@@ -1,0 +1,7 @@
+{
+  "name": "avaliador",
+  "description": "Audita um plugin ou uma skill do Claude Code e ajuda você a decidir se vale a pena instalar. Nunca instala nada.",
+  "author": { "name": "Eric Arimura" },
+  "license": "MIT",
+  "repository": "https://github.com/EricArimura/avaliador-de-plugins"
+}

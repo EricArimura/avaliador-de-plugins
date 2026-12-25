@@ -1,0 +1,11 @@
+{
+  "name": "avaliador-de-plugins",
+  "owner": { "name": "Eric Arimura" },
+  "plugins": [
+    {
+      "name": "avaliador",
+      "source": "./",
+      "description": "Audita um plugin ou uma skill do Claude Code antes de você instalar."
+    }
+  ]
+}

@@ -54,3 +54,11 @@ test('nota só da auditoria', () => {
   assert.strictEqual(notaDaAuditoria(atencao('x')), 3);
   assert.strictEqual(notaDaAuditoria({ veredito_seguranca: 'Não instalar', achados: [] }), 1);
 });
+
+test('gravação barrada pelo teste não vira "Descartar", mas um ganho real continua valendo', () => {
+  const r = decidir(limpa, teste(2, { gravacaoNegada: true }));
+  assert.strictEqual(r.veredito, 'Não testado na prática');
+  assert.match(r.regra, /não permitiu/);
+  assert.strictEqual(decidir(limpa, teste(2)).veredito, 'Descartar');
+  assert.strictEqual(decidir(limpa, teste(4, { gravacaoNegada: true })).nota, 4);
+});

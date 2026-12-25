@@ -8,12 +8,9 @@ const { criarDados } = require('./lib/dados');
 const { criarTrabalhos } = require('./lib/trabalho');
 const { buscarPorNome, entradaAtual } = require('./lib/busca');
 const { versaoClaude } = require('./lib/claude');
-const { resumirPasta } = require('./lib/arquivos');
 const { lerLink, lerNome } = require('./lib/validacao');
 const { localizar } = require('./lib/processos');
-const { motivosDeBloqueio, estimativa } = require('./lib/testeAB');
-const { montarPassos } = require('./lib/instalacao');
-const { montarResumo } = require('./lib/resumo');
+const { criarCompleto } = require('./lib/completo');
 const { versaoDoCodigo } = require('./lib/versao');
 
 const PUBLICOS = {
@@ -64,19 +61,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     espera = null;
   };
   const trabalhando = () => (servicos.estado() || {}).estado === 'rodando';
-  let versaoGuardada;
-  const doCatalogo = new Map(); // consulta guardada por 5 minutos
-  const consultarCatalogo = async (nome) => {
-    const antes = doCatalogo.get(nome);
-    if (antes && Date.now() - antes.quando < 300000) return antes.valor;
-    const valor = await catalogoAtual(nome);
-    if (valor) doCatalogo.set(nome, { valor, quando: Date.now() });
-    return valor;
-  };
-
-  const hashDaCopia = (r) => {
-    try { return resumirPasta(path.join(dados.caminho('copias', r.id), r.origem.pasta || '', r.item.pasta || '')); } catch { return null; }
-  };
+  const { completo, consultarCatalogo, esquecerCatalogo, prepararVersao } = criarCompleto(dados, { versao, catalogoAtual });
 
   const resumo = (r) => ({
     id: r.id,
@@ -89,28 +74,6 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     nota: r.veredito.nota,
     copia: dados.tamanhoComAnteriores(r.id),
   });
-
-  const completo = async (r) => {
-    const bloqueio = motivosDeBloqueio(r);
-    const copia = dados.tamanhoCopia(r.id);
-    const plugin = r.item.tipo === 'plugin';
-    if (plugin && versaoGuardada === undefined) versaoGuardada = await versao();
-    const atual = plugin && r.origem.catalogo ? await consultarCatalogo(r.origem.nomeCatalogo) : null;
-    return {
-      ...r,
-      copia: dados.tamanhoComAnteriores(r.id), // inclui as avaliações antigas do mesmo item
-      resumo: montarResumo({ ...r, bloqueios: bloqueio.bloqueios }),
-      bloqueio,
-      estimativa: estimativa(r.auditoria.categoria_teste),
-      instalacao: montarPassos(r, {
-        pastaCopias: dados.pasta('copias'),
-        copiaExiste: copia.existe,
-        versaoClaude: versaoGuardada,
-        hashAtual: r.item.tipo === 'skill' && copia.existe ? hashDaCopia(r) : null,
-        shaNoCatalogo: atual && atual.sha,
-      }),
-    };
-  };
 
   async function api(metodo, caminho, pedido) {
     if (metodo === 'GET' && caminho === '/api/estado') {
@@ -170,7 +133,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
         const o = relatorio.origem;
         let origem = { dono: o.dono, repo: o.repo, ref: o.ref || '', sha: '', pasta: o.pasta || '', catalogo: Boolean(o.catalogo), nomeCatalogo: o.nomeCatalogo || '' };
         if (o.catalogo) {
-          doCatalogo.delete(o.nomeCatalogo);
+          esquecerCatalogo(o.nomeCatalogo);
           const atual = await consultarCatalogo(o.nomeCatalogo);
           if (atual) origem = { ...atual, catalogo: true, nomeCatalogo: o.nomeCatalogo };
         }
@@ -228,7 +191,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     servidor.listen(porta, '127.0.0.1', () => resolver(servidor.address().port));
   });
   // Consulta a versão do Claude logo no início, para o primeiro relatório abrir rápido.
-  servidor.preparar = async () => { if (versaoGuardada === undefined) versaoGuardada = await versao(); };
+  servidor.preparar = prepararVersao;
   servidor.ocioso = (agora = Date.now()) => !trabalhando() && agora - ultimoContato > config.TEMPO_OCIOSO;
   servidor.encerrarTrabalho = () => servicos.cancelar();
   return servidor;
