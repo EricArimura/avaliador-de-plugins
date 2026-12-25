@@ -11,7 +11,7 @@
 - Revisão das melhorias: 4 brechas fechadas (`testes/brechas.test.js`).
 - Código revisado; app aberto de verdade no navegador (2026-12-24).
 - No GitHub, repositório público desde 2026-12-24. Histórico conferido: sem senhas, e-mail pessoal ou relatórios.
-- Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. 84 testes passando; `claude plugin validate` aprovado. Ainda sem commit e sem instalar de verdade.
+- Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Ainda sem commit e sem instalar de verdade.
 
 ## Falta
 1. Validar com founder, ponytail e Notion, sem mostrar ao app os vereditos do Eric.
