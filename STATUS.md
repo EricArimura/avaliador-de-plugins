@@ -4,14 +4,15 @@
 
 ## Feito
 - Plano técnico, regras de segurança e regras do veredito (2026-12-24).
-- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 88 testes passando (`npm test`).
+- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 94 testes passando (`npm test`).
 - Melhorias de segurança: teste só para itens de texto, rodadas sem Bash/rede/pasta de usuário, verificações fixas, "Análise incompleta", instalação na versão analisada, skill falsa de teste.
 - Verificado de verdade: busca por nome, download do napkin, SkillSpector, uma chamada mínima ao `claude -p`.
 - Napkin avaliado de verdade (2026-12-24), do download ao julgamento, por menos de US$ 1. Achou 3 falhas no cenário de memória, já corrigidas. Telas conferidas (fotos em `dados/fotos-revisao/`).
 - Revisão das melhorias: 4 brechas fechadas (`testes/brechas.test.js`).
 - Código revisado; app aberto de verdade no navegador (2026-12-24).
 - No GitHub, repositório público desde 2026-12-24. Histórico conferido: sem senhas, e-mail pessoal ou relatórios.
-- Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Ainda sem commit e sem instalar de verdade.
+- Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Instalado pelo Eric e usado de verdade com o Notion, da busca até "Talvez". Falta testar o caminho do "Sim".
+- Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Testado só com respostas simuladas (`testes/continuacao.test.js`).
 
 ## Falta
 1. Validar com founder, ponytail e Notion, sem mostrar ao app os vereditos do Eric.
@@ -34,4 +35,4 @@
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Validar com o founder.
+Reavaliar o Notion com a versão nova, para confirmar que a leitura fica completa. Depois, validar com o founder.

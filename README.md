@@ -167,7 +167,7 @@ node servidor.js
 
 ## Custo
 
-Os valores em US$ são **estimativas a preço de API**. Na assinatura do Claude você não paga esse valor à parte: ele consome o limite de uso do plano. A auditoria tem limite de US$ 1,50. O teste prático tem limite de US$ 4,50 e só começa quando você pede.
+Os valores em US$ são **estimativas a preço de API**. Na assinatura do Claude você não paga esse valor à parte: ele consome o limite de uso do plano. A auditoria tem limite de US$ 1,50. Se o Claude deixar arquivos importantes sem ler, o app pede que ele continue, dentro desse mesmo limite. Se ainda faltar algo, o veredito é "Análise incompleta". O teste prático tem limite de US$ 4,50 e só começa quando você pede.
 
 ## Verificações do próprio app
 
