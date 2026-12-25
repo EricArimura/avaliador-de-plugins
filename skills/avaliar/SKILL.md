@@ -28,6 +28,7 @@ Use somente este comando, sempre com as aspas no caminho:
 3. Antes de analisar, avise: a análise usa o limite do plano dela, com teto de US$ 1,50 (estimativa a preço de API), e leva alguns minutos. Espere ela concordar.
 4. Rode `analisar 'link'` ou `analisar --candidato N`, com **timeout de 600000 ms**. Se o comando continuar em segundo plano, espere terminar; não rode de novo, porque gastaria o limite outra vez. Se o repositório tiver vários itens, mostre a lista, pergunte qual e repita com `--item 'nome'`.
 5. Mostre o resumo inteiro, sem suavizar e sem omitir riscos. Não mude a nota nem o veredito.
-6. Pergunte "Deseja instalar?" com as opções Sim, Não e Talvez (use AskUserQuestion, se existir).
-7. Grave a resposta com `decidir <id> sim|nao|talvez`. Em **Sim**, o comando mostra os riscos e o passo a passo: mostre primeiro **só os riscos**, peça para a pessoa confirmar que leu e só depois mostre o passo a passo, sem mudar os comandos.
-8. Diga que `/avaliador:abrir` mostra o relatório completo e permite fazer o teste prático.
+6. Se o resumo disser "Dá para continuar a leitura", diga quantos arquivos faltam e que continuar usa até mais US$ 1,50 do limite do plano. Pergunte se a pessoa quer continuar. Só com o sim dela, rode `continuar <id>` com **timeout de 600000 ms** e volte ao passo 5. Pergunte de novo a cada vez.
+7. Pergunte "Deseja instalar?" com as opções Sim, Não e Talvez (use AskUserQuestion, se existir).
+8. Grave a resposta com `decidir <id> sim|nao|talvez`. Em **Sim**, o comando mostra os riscos e o passo a passo: mostre primeiro **só os riscos**, peça para a pessoa confirmar que leu e só depois mostre o passo a passo, sem mudar os comandos.
+9. Diga que `/avaliador:abrir` mostra o relatório completo e permite fazer o teste prático.

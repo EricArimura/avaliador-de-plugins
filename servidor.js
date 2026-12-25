@@ -122,7 +122,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
     }
     if (metodo === 'POST' && caminho === '/api/cancelar') return { trabalho: servicos.cancelar() };
 
-    const m = /^\/api\/relatorios\/([a-z0-9-]{8,40})(\/teste|\/decisao|\/copia|\/reavaliar)?$/.exec(caminho);
+    const m = /^\/api\/relatorios\/([a-z0-9-]{8,40})(\/teste|\/continuar|\/decisao|\/copia|\/reavaliar)?$/.exec(caminho);
     if (m) {
       const [, id, acao] = m;
       const relatorio = dados.ler(id);
@@ -140,6 +140,7 @@ function criarServidor({ pastaDados = config.DADOS, porta = config.PORTA, token 
         return { trabalho: servicos.iniciarAnalise(origem) };
       }
       if (metodo === 'POST' && acao === '/teste') return { trabalho: servicos.iniciarTeste(id, await lerCorpo(pedido)) };
+      if (metodo === 'POST' && acao === '/continuar') return { trabalho: servicos.continuarLeitura(id, await lerCorpo(pedido)) };
       if (metodo === 'POST' && acao === '/decisao') {
         const { decisao, resumido } = await lerCorpo(pedido);
         dados.decidir(id, decisao);

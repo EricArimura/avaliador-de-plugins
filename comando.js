@@ -22,6 +22,7 @@ const USO = [
   '  buscar "<nome>"',
   '  analisar "<link do GitHub>" [--item "<nome>"]',
   '  analisar --candidato N [--item "<nome>"]',
+  '  continuar <id>',
   '  resumo <id>',
   '  decidir <id> sim|nao|talvez',
   '  abrir',
@@ -190,6 +191,34 @@ async function mostrarResumo(id, c) {
     saida(`${titulo}:`);
     (resumo.secoes[chave] || []).filter(Boolean).forEach((linha) => saida(`  ${limpar(linha)}`));
   }
+  if (r.continuacao) {
+    saida('');
+    saida(`Dá para continuar a leitura: faltam ${r.continuacao.faltam} arquivo(s), com teto de mais US$ ${r.continuacao.limiteUSD.toFixed(2).replace('.', ',')}. Comando: continuar ${id}`);
+  }
+}
+
+// Lê só o que faltou numa análise incompleta. Gasta um novo limite: a pessoa precisa ter concordado antes.
+async function continuar(args, c) {
+  if (args.length !== 1) recusar('Use: continuar <id>');
+  const [id] = args;
+  lerRelatorio(id, c);
+  const trabalhos = c.trabalhos || criarTrabalhos(c.dados);
+  const interromper = () => trabalhos.cancelar();
+  process.once('SIGINT', interromper);
+  process.once('SIGTERM', interromper);
+  try {
+    trabalhos.continuarLeitura(id, { confirmado: true });
+    c.saida('Lendo os arquivos que faltaram.');
+    while (trabalhos.estado().estado === 'rodando') await new Promise((ok) => setTimeout(ok, c.intervalo));
+    const fim = trabalhos.estado();
+    if (fim.estado !== 'pronto') recusar(fim.mensagem || 'A leitura não terminou.');
+    c.saida(`Relatório: ${id}`);
+    c.saida('');
+    await mostrarResumo(id, c);
+  } finally {
+    process.removeListener('SIGINT', interromper);
+    process.removeListener('SIGTERM', interromper);
+  }
 }
 
 async function resumoDoRelatorio(args, c) {
@@ -263,7 +292,7 @@ async function abrir(args, c) {
   c.saida('Se o navegador não abrir sozinho, copie o endereço e cole nele.');
 }
 
-const SUBCOMANDOS = { buscar, analisar, resumo: resumoDoRelatorio, decidir, abrir };
+const SUBCOMANDOS = { buscar, analisar, continuar, resumo: resumoDoRelatorio, decidir, abrir };
 
 // Devolve o código de saída. As opções servem para testar sem rede e sem gastar o plano.
 async function executar(argv, opcoes = {}) {

@@ -243,6 +243,22 @@ function confirmarTeste(r) {
   );
 }
 
+// Continua uma análise incompleta, só com o que faltou ler.
+function confirmarContinuar(r) {
+  const { faltam, limiteUSD } = r.continuacao;
+  abrirJanela(
+    tituloJanela('Continuar a leitura?'),
+    h('p', null, `${faltam === 1 ? 'Falta 1 arquivo' : `Faltam ${faltam} arquivos`}. O Claude vai ler só o que faltou, sem repetir o que já leu.`),
+    h('p', null, `Custo: no máximo ${dolar(limiteUSD)} a mais `, ajuda('custo'), ' Pode levar alguns minutos.'),
+    h('p', { class: 'suave' }, 'Os riscos já encontrados continuam no relatório. Em itens grandes, pode ser preciso continuar mais de uma vez.'),
+    h('div', { class: 'botoes' }, botao('Voltar', fecharJanela, { autofocus: true }), botao('Continuar a leitura', tentar(async () => {
+      await api(`/api/relatorios/${r.id}/continuar`, 'POST', { confirmado: true });
+      fecharJanela();
+      await mostrarAvaliar();
+    }), { class: 'principal' })),
+  );
+}
+
 /* ---------- navegação ---------- */
 
 function marcarAba() {
@@ -390,7 +406,7 @@ function telaDeTrabalho(t) {
       botao('Cancelar', tentar(cancelar), { class: 'perigo' }))];
   }
   return [h('section', { class: 'cartao', 'aria-live': 'polite' },
-    h('h2', null, t.tipo === 'teste' ? 'Teste prático em andamento' : 'Análise em andamento'),
+    h('h2', null, { teste: 'Teste prático em andamento', leitura: 'Continuando a leitura' }[t.tipo] || 'Análise em andamento'),
     h('ol', { class: 'etapas' }, t.etapas.map((e) => h('li', { class: e.estado }, e.nome))),
     h('p', { class: 'suave', id: 'tempo' }, `Tempo: ${tempo(t.segundos)}`),
     h('p', { class: 'suave pequeno' }, 'Você pode deixar esta página aberta enquanto espera.'),
@@ -490,7 +506,8 @@ function cartaoResumo(r) {
       medida('Nota do avaliador', v.nota === null ? 'sem nota' : `${v.nota} de 5`, 'nota'),
       medida('Risco no SkillSpector', r.scan.erro ? 'não rodou' : `${r.scan.pontuacao} de 100`, 'skillspector'),
       medida('Teste prático', r.teste ? (r.teste.completo ? 'feito' : 'não terminou') : r.bloqueio.bloqueios.length ? 'não é possível' : 'não feito', 'pratico')),
-    (r.incompleto || []).length ? h('div', { class: 'botoes' }, botaoReavaliar(r.id, 'Reavaliar agora')) : null,
+    (r.incompleto || []).length ? h('div', { class: 'botoes' },
+      r.continuacao && botao('Continuar a leitura', () => confirmarContinuar(r), { class: 'principal' }), botaoReavaliar(r.id, 'Reavaliar do zero')) : null,
     !r.teste && !r.bloqueio.bloqueios.length ? h('div', { class: 'botoes' }, botao('Fazer o teste prático', () => confirmarTeste(r))) : null);
 }
 

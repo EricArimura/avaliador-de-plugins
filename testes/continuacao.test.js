@@ -87,3 +87,12 @@ test('lê primeiro o que roda ou dá ordens; testes e exemplos por último, sem 
   const lista = ['benchmarks/a.py', 'docs/b.md', 'examples/SKILL.md', 'hooks/c.js', 'notas.md', 'scripts/d.js', 'skills/x/SKILL.md', 'tests/hooks/e.js', '.claude-plugin/plugin.json'];
   assert.deepStrictEqual(porImportancia(lista), ['hooks/c.js', 'skills/x/SKILL.md', '.claude-plugin/plugin.json', 'scripts/d.js', 'notas.md', 'benchmarks/a.py', 'docs/b.md', 'examples/SKILL.md', 'tests/hooks/e.js']);
 });
+
+test('avisos com curinga ou nome solto apontam para arquivos e somem quando eles são lidos', async () => {
+  const r = await rodar([
+    { le: ['SKILL.md', 'a.md', 'b.md'], resposta: auditoriaExemplo({ arquivos_nao_lidos: ['*.md e outros manifestos'] }) },
+    { le: ['SKILL.md', 'a.md', 'b.md'], resposta: novidade() },
+  ]);
+  assert.strictEqual(r.pedidos.length, 2);
+  assert.deepStrictEqual(r.faltas, []);
+});
