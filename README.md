@@ -12,16 +12,116 @@ Você cola um link do GitHub (ou escreve um nome), e o app:
 
 O app **nunca instala nem desinstala** nada. Quando você responde "Sim", ele mostra o passo a passo.
 
-## O que você precisa
+## Como instalar (Windows)
 
-| Programa | Para que serve |
+Reserve uns 30 minutos. Você só faz isso uma vez.
+
+**Antes de começar, você precisa de:**
+
+- Windows 10 (versão 1809 ou mais nova) ou Windows 11;
+- uma conta do Claude com acesso ao Claude Code. O plano gratuito não serve;
+- acesso a este repositório. Enquanto ele for privado, aceite o convite e entre na sua conta do GitHub antes de baixar.
+
+### 1. Abra o PowerShell
+
+Clique no menu Iniciar, escreva `PowerShell` e abra o **Windows PowerShell**. É uma janela em que você cola um comando e aperta Enter. Não precisa abrir como administrador.
+
+### 2. Instale os quatro programas
+
+Cole um comando de cada vez e espere terminar antes do próximo. O Windows pode pedir a sua autorização, e o `winget` pode pedir que você aceite os termos dele.
+
+**Node.js**, que faz o app funcionar:
+
+```powershell
+winget install --id OpenJS.NodeJS -e
+```
+
+**Git**, que baixa os plugins para análise:
+
+```powershell
+winget install --id Git.Git -e
+```
+
+**Claude Code**, que faz a auditoria e o teste:
+
+```powershell
+winget install --id Anthropic.ClaudeCode -e
+```
+
+**uv**, que instala o SkillSpector no próximo passo:
+
+```powershell
+winget install --id astral-sh.uv -e
+```
+
+Se você já tem algum deles, pode pular. O Node precisa ser o 20 ou mais novo; para o teste prático de código, o 25 ou mais novo.
+
+### 3. Instale o SkillSpector
+
+Ele é um verificador de segurança da NVIDIA. **Feche o PowerShell e abra de novo**, para ele reconhecer os programas novos. Depois, cole:
+
+```powershell
+uv tool install --python 3.13 skillspector==2.14.0
+```
+
+```powershell
+uv tool update-shell
+```
+
+O primeiro comando baixa também o Python que ele usa. A versão 2.14.0 é a que foi testada com este app.
+
+### 4. Entre na sua conta do Claude
+
+Feche e abra o PowerShell mais uma vez e escreva:
+
+```powershell
+claude
+```
+
+Siga as instruções para entrar pelo navegador. Quando o Claude Code abrir, escreva `/exit` para sair.
+
+### 5. Confira se deu certo
+
+Cada comando deve mostrar um número de versão:
+
+```powershell
+node --version
+```
+
+```powershell
+git --version
+```
+
+```powershell
+claude --version
+```
+
+```powershell
+skillspector --version
+```
+
+### 6. Baixe e abra o avaliador
+
+1. Na página deste repositório, clique no botão verde **Code** e em **Download ZIP**.
+2. Clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Não abra o app de dentro do ZIP.
+3. Na pasta extraída, dê dois cliques em `iniciar.cmd`.
+
+O Windows pode mostrar um aviso, porque o arquivo veio da internet. Só continue se você baixou desta página e confia em quem a enviou a você.
+
+### Se algo der errado
+
+| O que aparece | O que fazer |
 |---|---|
-| [Node.js](https://nodejs.org) 20 ou mais novo | Rodar o app. Para o teste prático de código, use o Node 25 ou mais novo, que também bloqueia a rede durante a conferência. |
-| [Git](https://git-scm.com) | Baixar os repositórios. |
-| [Claude Code](https://claude.com/claude-code), já conectado à sua conta | Fazer a auditoria e o teste. |
-| SkillSpector (ferramenta da NVIDIA, no GitHub) | Procurar padrões perigosos. |
+| `winget` não é reconhecido | Abra a Microsoft Store, atualize o **Instalador de Aplicativo** e tente de novo. |
+| `node`, `git`, `claude`, `uv` ou `skillspector` não é reconhecido | Feche e abra o PowerShell. Se continuar, reinicie o computador. |
+| "O SkillSpector não foi encontrado" no app | Repita o passo 3. Sem ele, o resultado sai como "Análise incompleta" e sem nota. |
+| A auditoria falha logo no começo | Abra o PowerShell, escreva `claude` e veja se você continua conectado à sua conta. |
 
-Não é preciso instalar pacotes do Node: o app não usa nenhum.
+Se você instalou um programa com o avaliador aberto, clique em **Desligar o app**, espere o contador chegar a zero e abra o `iniciar.cmd` de novo.
+
+### Como atualizar o avaliador
+
+Baixe o ZIP novo e extraia em outra pasta. Para manter os seus relatórios, copie a pasta `dados` da versão antiga para a nova. Depois, abra o `iniciar.cmd` da pasta nova.
 
 ## Como abrir
 
@@ -85,7 +185,7 @@ O botão "Apagar cópia baixada" remove as cópias e as pastas de teste daquele 
 
 - O teste prático segue as instruções do item de verdade. As proteções reduzem o risco, mas não acabam com ele.
 - Ao instalar, o app fixa a versão analisada quando o Claude Code permite (2.1.324 ou mais novo). No marketplace oficial não dá: o app avisa quando a versão mudou.
-- Depois de atualizar o app, clique em **Desligar o app** e abra o `iniciar.cmd` de novo.
+- Se o app estiver ligado quando você atualizar, basta abrir o `iniciar.cmd`: ele troca a versão antiga pela nova. Durante uma avaliação, ele espera; abra de novo quando ela terminar.
 - A auditoria e o SkillSpector podem errar. O veredito ajuda, mas não garante segurança.
 - São só 2 rodadas de cada; o resultado pode variar.
 - O app aceita apenas endereços do `github.com`, e somente ramos cujo nome não tem `/`.

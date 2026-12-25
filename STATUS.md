@@ -27,6 +27,7 @@
 - "Desligar" espera 5 min antes de fechar de vez; nesse tempo, "Ligar de novo" funciona.
 - Relatório: resumo curto no topo (montado por `lib/resumo.js`, a IA não tira riscos graves), cada seção com resumo próprio e "Mostrar mais/menos", e confirmação dos riscos antes do passo a passo.
 - Página e servidor são sempre da mesma versão (`lib/versao.js`). O `iniciar.cmd` troca sozinho uma versão antiga ligada, exceto durante uma avaliação.
+- O README tem um guia de instalação para outras pessoas (Windows). Ainda não foi seguido do zero em outro computador.
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
