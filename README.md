@@ -200,3 +200,7 @@ node --test "testes/*.test.js"
 Use sempre esse comando completo (ou `npm test`). O comando `node --test` sozinho também procuraria e **executaria** arquivos de teste dentro das cópias baixadas em `dados/`.
 
 Os testes usam um simulador no lugar do Claude e não gastam o limite do seu plano.
+
+## Licença
+
+[MIT](LICENSE): você pode usar, copiar e modificar, mantendo o aviso de autoria. O app é oferecido sem garantia.
