@@ -15,10 +15,10 @@
 - Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Confirmado de verdade com o Notion: leitura completa, nota 3, US$ 0,71 (`testes/continuacao.test.js`).
 - Founder avaliado de verdade (2026-12-24): auditoria 4. O teste deu 4, mas o julgamento via o nome do plugin e arquivos extras. Corrigido: só o arquivo pedido, nome escondido, 3 julgamentos e nota do meio. Com as mesmas entregas, o resultado passou a nota 2, "Descartar" (Eric tinha dado 4, em outro teste). Custo 2,6 vezes maior com ele.
 - Ponytail avaliado de verdade (2026-12-24): "Análise incompleta", US$ 1,51. O SkillSpector passou do limite de 3 min (precisa de 229 s; deu 100, "DO_NOT_INSTALL", 150 achados ainda não conferidos). A leitura seguiu a ordem alfabética e gastou o teto em `benchmarks/` antes de `hooks/` e `skills/`. Corrigido: 10 min para o SkillSpector e leitura por importância (`porImportancia`). Reavaliado em 2026-12-25 (US$ 1,41): ganchos e skills lidos, mas 84 arquivos sem leitura completa (30 testes, 23 benchmarks, 11 exemplos, 20 outros). Continua "Análise incompleta". SkillSpector: 100, 148 achados; levou 8 min. A auditoria acha que são falsos positivos prováveis.
-- "Continuar a leitura" (2026-12-25): retoma uma análise incompleta de onde parou, no app e no plugin (`continuar <id>`), sempre com confirmação. Conferido na tela com dados de exemplo.
+- "Continuar a leitura" (2026-12-25): retoma uma análise incompleta de onde parou, no app e no plugin (`continuar <id>`), sempre com confirmação. Conferido na tela com dados de exemplo e usado de verdade no ponytail.
 
 ## Falta
-1. Terminar a leitura do ponytail com "Continuar a leitura" (até US$ 1,50 por vez). O relatório de 2026-12-25 é anterior ao botão; as leituras estão em `dados/validacao/ponytail2-*.jsonl` e podem ser reaproveitadas.
+1. Terminar a leitura do ponytail (relatório `20261225-082466c31c` em `dados/validacao`). A primeira continuação leu 59 dos 84 arquivos por US$ 1,49, sem risco novo no uso normal. Faltam 25, todos em `tests/`.
 2. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
 3. Depois da validação: site de relatórios no GitHub Pages.
 
