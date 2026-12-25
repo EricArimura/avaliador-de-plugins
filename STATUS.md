@@ -14,13 +14,13 @@
 - Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Instalado pelo Eric e usado de verdade com o Notion, da busca até "Talvez". Falta testar o caminho do "Sim".
 - Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Confirmado de verdade com o Notion: leitura completa, nota 3, US$ 0,71 (`testes/continuacao.test.js`).
 - Founder avaliado de verdade (2026-12-24): auditoria 4. O teste deu 4, mas o julgamento via o nome do plugin e arquivos extras. Corrigido: só o arquivo pedido, nome escondido, 3 julgamentos e nota do meio. Com as mesmas entregas, o resultado passou a nota 2, "Descartar" (Eric tinha dado 4, em outro teste). Custo 2,6 vezes maior com ele.
-- Ponytail avaliado de verdade (2026-12-24): "Análise incompleta", US$ 1,51. O SkillSpector passou do limite de 3 min (precisa de 229 s; deu 100, "DO_NOT_INSTALL", 150 achados ainda não conferidos). A leitura seguiu a ordem alfabética e gastou o teto em `benchmarks/` antes de `hooks/` e `skills/`. Corrigido: 10 min para o SkillSpector e leitura por importância (`porImportancia`). Reavaliado em 2026-12-25 (US$ 1,41): ganchos e skills lidos, mas 84 arquivos sem leitura completa (30 testes, 23 benchmarks, 11 exemplos, 20 outros). Continua "Análise incompleta". SkillSpector: 100, 148 achados; levou 8 min. A auditoria acha que são falsos positivos prováveis.
+- Ponytail avaliado de verdade (2026-12-24 e 25): leitura completa depois de duas continuações, US$ 4,31 na análise final (fora US$ 1,51 da primeira tentativa). Resultado: nota 3, "Não testado na prática" (o Eric deu 4, "Manter, provisório"). Auditoria "Seguro com ressalvas", sem roubo de dados. O único risco grave é uma linha enorme em `hooks/band/logo.ts`: conferida, é só o desenho do logotipo. SkillSpector: 100, 148 achados, que a auditoria acha falsos positivos prováveis. Teste prático bloqueado porque traz programas.
 - "Continuar a leitura" (2026-12-25): retoma uma análise incompleta de onde parou, no app e no plugin (`continuar <id>`), sempre com confirmação. Conferido na tela com dados de exemplo e usado de verdade no ponytail.
 
 ## Falta
-1. Terminar a leitura do ponytail (relatório `20261225-082466c31c` em `dados/validacao`). A primeira continuação leu 59 dos 84 arquivos por US$ 1,49, sem risco novo no uso normal. Faltam 25, todos em `tests/`.
-2. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
-3. Depois da validação: site de relatórios no GitHub Pages.
+1. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
+2. Site de relatórios no GitHub Pages.
+3. Corrigir o motivo do bloqueio do teste: arquivos como `.json`, `.yml` e `.mdc` aparecem como "não é texto nem imagem", o que confunde.
 
 ## Decisões
 - Roda só no computador; o app nunca instala plugins sozinho.
@@ -38,4 +38,4 @@
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Terminar o ponytail, com o ok do Eric.
+Planejar o site de relatórios, com o ok do Eric.
