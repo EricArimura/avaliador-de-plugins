@@ -12,10 +12,10 @@
 - Código revisado; app aberto de verdade no navegador (2026-12-24).
 - No GitHub, repositório público desde 2026-12-24. Histórico conferido: sem senhas, e-mail pessoal ou relatórios.
 - Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Instalado pelo Eric e usado de verdade com o Notion, da busca até "Talvez". Falta testar o caminho do "Sim".
-- Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Testado só com respostas simuladas (`testes/continuacao.test.js`).
+- Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Confirmado de verdade com o Notion: leitura completa, nota 3, US$ 0,71 (`testes/continuacao.test.js`).
 
 ## Falta
-1. Validar com founder, ponytail e Notion, sem mostrar ao app os vereditos do Eric.
+1. Validar com founder e ponytail, sem mostrar ao app os vereditos do Eric.
 2. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
 3. Depois da validação: site de relatórios no GitHub Pages.
 
@@ -35,4 +35,4 @@
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Reavaliar o Notion com a versão nova, para confirmar que a leitura fica completa. Depois, validar com o founder.
+Validar com o founder.
