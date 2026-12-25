@@ -12,6 +12,8 @@ Você cola um link do GitHub (ou escreve um nome), e o app:
 
 O app **nunca instala nem desinstala** nada. Quando você responde "Sim", ele mostra o passo a passo.
 
+> **Versão inicial.** O teste prático ainda está em validação. Use o resultado como apoio, não como garantia de segurança.
+
 ## Como instalar (Windows)
 
 Reserve uns 30 minutos. Você só faz isso uma vez.
@@ -19,8 +21,7 @@ Reserve uns 30 minutos. Você só faz isso uma vez.
 **Antes de começar, você precisa de:**
 
 - Windows 10 (versão 1809 ou mais nova) ou Windows 11;
-- uma conta do Claude com acesso ao Claude Code. O plano gratuito não serve;
-- acesso a este repositório. Enquanto ele for privado, aceite o convite e entre na sua conta do GitHub antes de baixar.
+- uma conta do Claude com acesso ao Claude Code. O plano gratuito não serve.
 
 ### 1. Abra o PowerShell
 

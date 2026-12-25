@@ -10,7 +10,7 @@
 - Só com simulador: auditoria completa, teste A/B, julgamento. Telas conferidas (fotos em `dados/fotos-revisao/`).
 - Revisão das melhorias: 4 brechas fechadas (`testes/brechas.test.js`).
 - Código revisado; app aberto de verdade no navegador (2026-12-24).
-- Primeira versão no GitHub, repositório privado.
+- No GitHub, repositório público desde 2026-12-24. Histórico conferido: sem senhas, e-mail pessoal ou relatórios.
 
 ## Falta
 - Ainda sem execução real: teste A/B e julgamento (a auditoria nova já rodou de verdade com o Notion).
