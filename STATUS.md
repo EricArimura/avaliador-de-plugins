@@ -13,11 +13,13 @@
 - No GitHub, repositório público desde 2026-12-24. Histórico conferido: sem senhas, e-mail pessoal ou relatórios.
 - Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Instalado pelo Eric e usado de verdade com o Notion, da busca até "Talvez". Falta testar o caminho do "Sim".
 - Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Confirmado de verdade com o Notion: leitura completa, nota 3, US$ 0,71 (`testes/continuacao.test.js`).
+- Founder avaliado de verdade (2026-12-24): auditoria 4, teste 4, "Manter, provisório", custo 2,6 vezes maior com ele. Repetindo o julgamento sem o nome do plugin, a nota foi 3, 3 e 2.
 
 ## Falta
-1. Validar com founder e ponytail, sem mostrar ao app os vereditos do Eric.
-2. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
-3. Depois da validação: site de relatórios no GitHub Pages.
+1. Corrigir o julgamento: ele via o nome do plugin e arquivos extras nas entregas, e uma única nota varia demais. Proposta: mostrar só o arquivo pedido, esconder o nome e usar a mediana de 3 julgamentos.
+2. Validar com ponytail, sem mostrar ao app os vereditos do Eric.
+3. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
+4. Depois da validação: site de relatórios no GitHub Pages.
 
 ## Decisões
 - Roda só no computador; o app nunca instala plugins sozinho.
@@ -35,4 +37,4 @@
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Validar com o founder.
+Corrigir o julgamento às cegas; depois validar com o ponytail.
