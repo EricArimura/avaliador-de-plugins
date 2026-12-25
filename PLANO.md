@@ -15,7 +15,7 @@ App local (abre no navegador) que recebe um link do GitHub ou um nome, audita o 
 4. **SkillSpector:** `skillspector scan <pasta> --no-llm --format json` (saída no stdout; código de saída diferente de 0 não significa falha se o JSON for válido). Usar `risk_assessment.score` (0 a 100, menor é melhor), severidade, recomendação e achados.
 5. **Auditoria do Claude:** só leitura, saída em JSON com esquema. Campos: o que é, o que faz, finalidade, para quem serve, tipo, o que roda no computador, o que sai pela rede, o que lê e escreve, contas/chaves exigidas, custo externo, licença, achados (nível critico/atencao/informativo, arquivo, linha, o que faz, por que importa, como reduzir), avaliação dos achados do SkillSpector (real ou falso positivo provável), configuração segura, arquivos não lidos, como desinstalar, categoria de teste, `testavel` e motivo, veredito de segurança (Seguro / Seguro com ressalvas / Não instalar).
 6. **Teste A/B:** só com clique em botão próprio, com aviso e estimativa de custo. A1, B1, A2, B2 (A = sem, B = com). Medir custo, tokens, duração, linhas alteradas, testes aprovados, se o plugin foi acionado e permissões negadas.
-7. **Julgamento às cegas:** Claude sem ferramentas compara as entregas com rótulos sorteados, sem saber qual tem o plugin. Depois o código revela e aplica as regras.
+7. **Julgamento às cegas:** Claude sem ferramentas compara as entregas com rótulos sorteados, sem saber qual tem o plugin. Vê só o arquivo pedido, sem o nome do item. São 3 julgamentos, e vale a nota do meio. Depois o código revela e aplica as regras.
 8. **Pergunta final:** "Deseja instalar?" Sim / Não / Talvez.
 
 ## Segurança (obrigatório)

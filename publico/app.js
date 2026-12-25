@@ -232,7 +232,7 @@ function confirmarTeste(r) {
   abrirJanela(
     tituloJanela('Fazer o teste prático?'),
     h('p', null, `Categoria: ${e.categoria}. ${e.como}`),
-    h('p', null, `Serão ${e.rodadas} rodadas (${e.conversas} conversas com o Claude) e um julgamento às cegas. Pode levar vários minutos.`),
+    h('p', null, `Serão ${e.rodadas} rodadas (${e.conversas} conversas com o Claude) e 3 julgamentos às cegas. Pode levar vários minutos.`),
     h('p', null, `Custo estimado: no máximo ${dolar(e.limiteUSD)} `, ajuda('custo'), ' O gasto real costuma ser menor que esse limite.'),
     h('p', { class: 'caixa alerta' }, 'O Claude vai seguir as instruções deste item de verdade, mas sem poder rodar programas, acessar a internet ou abrir sua pasta de usuário. Essa proteção reduz o risco, não acaba com ele.'),
     extra && h('p', { class: 'caixa ruim' },
@@ -631,7 +631,7 @@ function secaoNotas(r) {
       !t.acionado && h('p', { class: 'caixa alerta' }, 'O plugin não foi acionado em nenhuma rodada com ele, então não se conclui que houve ganho.'),
       bloco('Julgamento às cegas, já revelado', h('ul', null, t.rodadas.map((x) => {
         const j = t.julgamento[x.rotulo];
-        return h('li', null, h('strong', null, `${x.rotulo} (${x.comPlugin ? 'com' : 'sem'}), rótulo sorteado ${j.letra}, nota ${j.nota}. `),
+        return h('li', null, h('strong', null, `${x.rotulo} (${x.comPlugin ? 'com' : 'sem'}), rótulo sorteado ${j.letra}, nota ${numero(j.nota)}${j.notas ? ` (notas dos julgamentos: ${j.notas.join(', ')})` : ''}. `),
           `Pontos fortes: ${j.pontos_fortes} Problemas: ${j.problemas}`);
       }))),
       h('p', null, t.comparacao),

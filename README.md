@@ -175,6 +175,8 @@ Antes de qualquer IA, o app procura sinais conhecidos de risco: instruções que
 
 ## Quando o teste prático é permitido
 
+Outro Claude compara as entregas às cegas: vê só o que a tarefa pediu, sem o nome do item e com rótulos sorteados. São três julgamentos, e vale a nota do meio.
+
 Só para itens feitos de texto e imagens. Se houver programas, ganchos ou servidores, o teste fica bloqueado: seria preciso um ambiente isolado, que o app ainda não tem. Durante o teste, o Claude só lê e escreve arquivos; não roda programas, não acessa a internet e não abre a sua pasta de usuário. Nas rodadas com o item, o pedido cita o nome dele, porque o Claude nem sempre usa uma skill por conta própria.
 
 Itens que precisam gravar na pasta `.claude` do projeto, como alguns de memória, ainda não podem ser testados: o Claude Code protege essa pasta, e o app não afrouxa essa proteção.

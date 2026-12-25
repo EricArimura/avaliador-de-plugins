@@ -4,7 +4,7 @@
 
 ## Feito
 - Plano técnico, regras de segurança e regras do veredito (2026-12-24).
-- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 94 testes passando (`npm test`).
+- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 96 testes passando (`npm test`).
 - Melhorias de segurança: teste só para itens de texto, rodadas sem Bash/rede/pasta de usuário, verificações fixas, "Análise incompleta", instalação na versão analisada, skill falsa de teste.
 - Verificado de verdade: busca por nome, download do napkin, SkillSpector, uma chamada mínima ao `claude -p`.
 - Napkin avaliado de verdade (2026-12-24), do download ao julgamento, por menos de US$ 1. Achou 3 falhas no cenário de memória, já corrigidas. Telas conferidas (fotos em `dados/fotos-revisao/`).
@@ -13,13 +13,12 @@
 - No GitHub, repositório público desde 2026-12-24. Histórico conferido: sem senhas, e-mail pessoal ou relatórios.
 - Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Instalado pelo Eric e usado de verdade com o Notion, da busca até "Talvez". Falta testar o caminho do "Sim".
 - Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Confirmado de verdade com o Notion: leitura completa, nota 3, US$ 0,71 (`testes/continuacao.test.js`).
-- Founder avaliado de verdade (2026-12-24): auditoria 4, teste 4, "Manter, provisório", custo 2,6 vezes maior com ele. Repetindo o julgamento sem o nome do plugin, a nota foi 3, 3 e 2.
+- Founder avaliado de verdade (2026-12-24): auditoria 4. O teste deu 4, mas o julgamento via o nome do plugin e arquivos extras. Corrigido: só o arquivo pedido, nome escondido, 3 julgamentos e nota do meio. Com as mesmas entregas, o resultado passou a nota 2, "Descartar" (Eric tinha dado 4, em outro teste). Custo 2,6 vezes maior com ele.
 
 ## Falta
-1. Corrigir o julgamento: ele via o nome do plugin e arquivos extras nas entregas, e uma única nota varia demais. Proposta: mostrar só o arquivo pedido, esconder o nome e usar a mediana de 3 julgamentos.
-2. Validar com ponytail, sem mostrar ao app os vereditos do Eric.
-3. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
-4. Depois da validação: site de relatórios no GitHub Pages.
+1. Validar com ponytail, sem mostrar ao app os vereditos do Eric.
+2. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
+3. Depois da validação: site de relatórios no GitHub Pages.
 
 ## Decisões
 - Roda só no computador; o app nunca instala plugins sozinho.
@@ -37,4 +36,4 @@
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Corrigir o julgamento às cegas; depois validar com o ponytail.
+Validar com o ponytail.
