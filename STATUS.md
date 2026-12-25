@@ -4,7 +4,7 @@
 
 ## Feito
 - Plano técnico, regras de segurança e regras do veredito (2026-12-24).
-- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 96 testes passando (`npm test`).
+- App construído (`servidor.js`, `lib/`, `publico/`, `exemplo/`, `iniciar.cmd`). 97 testes passando (`npm test`).
 - Melhorias de segurança: teste só para itens de texto, rodadas sem Bash/rede/pasta de usuário, verificações fixas, "Análise incompleta", instalação na versão analisada, skill falsa de teste.
 - Verificado de verdade: busca por nome, download do napkin, SkillSpector, uma chamada mínima ao `claude -p`.
 - Napkin avaliado de verdade (2026-12-24), do download ao julgamento, por menos de US$ 1. Achou 3 falhas no cenário de memória, já corrigidas. Telas conferidas (fotos em `dados/fotos-revisao/`).
@@ -14,10 +14,10 @@
 - Plugin do Claude Code no mesmo repositório (`.claude-plugin/`, `skills/`, `comando.js`, `lib/completo.js`): `/avaliador:avaliar` e `/avaliador:abrir`. `claude plugin validate` aprovado. Instalado pelo Eric e usado de verdade com o Notion, da busca até "Talvez". Falta testar o caminho do "Sim".
 - Auditoria em continuação (2026-12-24): a do Notion parou cedo e deixou 57 arquivos sem leitura completa. Agora o app pede só o que faltou, até ler tudo, no mesmo limite de US$ 1,50. Confirmado de verdade com o Notion: leitura completa, nota 3, US$ 0,71 (`testes/continuacao.test.js`).
 - Founder avaliado de verdade (2026-12-24): auditoria 4. O teste deu 4, mas o julgamento via o nome do plugin e arquivos extras. Corrigido: só o arquivo pedido, nome escondido, 3 julgamentos e nota do meio. Com as mesmas entregas, o resultado passou a nota 2, "Descartar" (Eric tinha dado 4, em outro teste). Custo 2,6 vezes maior com ele.
-- Ponytail avaliado de verdade (2026-12-24): "Análise incompleta", US$ 1,51. O SkillSpector passou do limite de 3 min (precisa de 229 s; deu 100, "DO_NOT_INSTALL", 150 achados ainda não conferidos). A leitura seguiu a ordem alfabética e gastou o teto em `benchmarks/` antes de `hooks/` e `skills/`.
+- Ponytail avaliado de verdade (2026-12-24): "Análise incompleta", US$ 1,51. O SkillSpector passou do limite de 3 min (precisa de 229 s; deu 100, "DO_NOT_INSTALL", 150 achados ainda não conferidos). A leitura seguiu a ordem alfabética e gastou o teto em `benchmarks/` antes de `hooks/` e `skills/`. Corrigido: 10 min para o SkillSpector e leitura por importância (`porImportancia`).
 
 ## Falta
-1. Corrigir para plugins grandes: SkillSpector com 10 min; ler primeiro manifestos, ganchos, skills e scripts, e por último testes, exemplos e benchmarks. Depois, reavaliar o ponytail.
+1. Reavaliar o ponytail (138 arquivos relevantes, cerca de 1,2 MB). O teto de US$ 1,50 pode não bastar: decidir com o Eric o que fazer se testes e benchmarks ficarem sem ler.
 2. Decidir se o teste prático pode usar um modo de permissão mais aberto para itens que gravam em `.claude` (memória). Hoje eles ficam "Não testado na prática".
 3. Depois da validação: site de relatórios no GitHub Pages.
 
@@ -37,4 +37,4 @@
 - Itens com programas não são testados (Windows Home, sem Sandbox).
 
 ## Próximo passo
-Corrigir a leitura de plugins grandes e reavaliar o ponytail.
+Reavaliar o ponytail, com o ok do Eric.

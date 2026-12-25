@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { auditar } = require('../lib/auditoria');
 const { definirExecutor } = require('../lib/claude');
+const { porImportancia } = require('../lib/verificacoes');
 const { auditoriaExemplo, scanExemplo } = require('./simulador');
 
 const ARQUIVOS = ['SKILL.md', 'a.md', 'b.md'];
@@ -80,4 +81,9 @@ test('muitos arquivos são divididos em leituras menores', async () => {
   const r = await rodar([{ le: [], resposta: auditoriaExemplo() }, { le: muitos.slice(0, 25), resposta: novidade() }, { le: muitos.slice(25, 50), resposta: novidade() }, { le: muitos.slice(50), resposta: novidade() }], muitos);
   assert.strictEqual(r.pedidos.length, 4);
   assert.deepStrictEqual(r.faltas, []);
+});
+
+test('lê primeiro o que roda ou dá ordens; testes e exemplos por último, sem perder nenhum', () => {
+  const lista = ['benchmarks/a.py', 'docs/b.md', 'examples/SKILL.md', 'hooks/c.js', 'notas.md', 'scripts/d.js', 'skills/x/SKILL.md', 'tests/hooks/e.js', '.claude-plugin/plugin.json'];
+  assert.deepStrictEqual(porImportancia(lista), ['hooks/c.js', 'skills/x/SKILL.md', '.claude-plugin/plugin.json', 'scripts/d.js', 'notas.md', 'benchmarks/a.py', 'docs/b.md', 'examples/SKILL.md', 'tests/hooks/e.js']);
 });
