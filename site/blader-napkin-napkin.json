@@ -1,0 +1,239 @@
+{
+  "criadoEm": "2026-12-25T01:00:40.045Z",
+  "origem": {
+    "dono": "blader",
+    "repo": "napkin",
+    "commit": "27fa60a895de4383b26a539136bc983155cb979c",
+    "catalogo": false
+  },
+  "item": {
+    "tipo": "skill",
+    "nome": "napkin"
+  },
+  "veredito": {
+    "veredito": "Não testado na prática",
+    "regra": "O plugin não foi acionado em nenhuma rodada com ele. Não dá para concluir que houve ganho. A nota vem só da auditoria.",
+    "origemNota": "auditoria",
+    "aviso": "São só 2 rodadas de cada; pode variar.",
+    "nota": 3
+  },
+  "scan": {
+    "pontuacao": 0,
+    "severidade": "LOW",
+    "recomendacao": "SAFE",
+    "total": 0,
+    "cortados": 0
+  },
+  "verificacoes": {
+    "achados": [],
+    "achadosCortados": 0
+  },
+  "auditoria": {
+    "o_que_e": "Uma skill formada só por texto: instruções em SKILL.md, README e licença. Não tem scripts, ganchos nem servidores.",
+    "o_que_faz": "Manda o Claude ler .claude/napkin.md no início da sessão e organizá-lo. Durante o trabalho, ele anota regras úteis com data e \"Do instead\", em no máximo 10 itens por categoria.",
+    "finalidade": "Fazer o agente lembrar de erros e correções entre sessões, para repeti-los menos.",
+    "para_quem": "Quem usa o Claude Code com frequência no mesmo projeto e quer que ele aprenda suas preferências.",
+    "custo_externo": "Nenhum custo direto. Só um pequeno uso extra de tokens por sessão, para ler e organizar o arquivo.",
+    "licenca": "MIT",
+    "veredito_seguranca": "Seguro",
+    "justificativa_veredito": "A skill é só texto, sem scripts, sem rede e sem pedir chaves. O scanner não achou nada e a leitura manual confirmou. O único cuidado é o arquivo de notas que ela cria no projeto.",
+    "roda_no_computador": [
+      "Nada é executado: só instruções em texto que o Claude segue.",
+      "O Claude lê e edita .claude/napkin.md em cada projeto."
+    ],
+    "sai_pela_rede": [],
+    "le_e_escreve": [
+      "Lê e escreve .claude/napkin.md na pasta do projeto.",
+      "A instalação sugerida clona o repositório em ~/.claude/skills/napkin."
+    ],
+    "contas_e_chaves": [],
+    "configuracao_segura": [
+      "Instale só em projetos onde aceita que o agente crie e edite .claude/napkin.md.",
+      "Coloque .claude/napkin.md no .gitignore, ou revise o arquivo antes de enviá-lo ao Git.",
+      "Não anote senhas, chaves ou dados pessoais no napkin."
+    ],
+    "arquivos_nao_lidos": [],
+    "achados": [
+      {
+        "nivel": "atencao",
+        "arquivo": "SKILL.md",
+        "o_que_faz": "A skill diz que fica ativa em toda sessão, sem gatilho, e manda ler e reorganizar o napkin antes de qualquer outra coisa.",
+        "por_que_importa": "Ela muda o comportamento do agente sem você pedir. Ela também apaga ou reordena notas sozinha, ao aplicar o limite de 10 itens.",
+        "como_reduzir": "Ative a skill só nos projetos em que quiser. Guarde uma cópia do napkin.md no Git para desfazer mudanças.",
+        "linha": 18
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "README.md",
+        "o_que_faz": "O README avisa que o napkin pode ser enviado ao Git ou ignorado.",
+        "por_que_importa": "As notas podem conter preferências ou detalhes internos do projeto, que ficariam visíveis a quem acessar o repositório.",
+        "como_reduzir": "Adicione .claude/napkin.md ao .gitignore se o projeto for público ou sensível.",
+        "linha": 43
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "SKILL.md",
+        "o_que_faz": "O cabeçalho diz que o autor é \"Codex\", mas a licença e o README citam blader.",
+        "por_que_importa": "É só uma inconsistência de autoria. Não há risco no conteúdo.",
+        "como_reduzir": "",
+        "linha": 8
+      }
+    ],
+    "avaliacao_skillspector": [],
+    "custo_auditoria": 0.0449402
+  },
+  "teste": {
+    "titulo": "Memória",
+    "como": "Fazemos duas conversas seguidas na mesma pasta. A primeira dita regras; a segunda precisa segui-las sem que sejam repetidas.",
+    "motivo": "",
+    "modelo": "claude-sonnet-5-5",
+    "esforco": "medium",
+    "comparacao": "As quatro entregas são muito parecidas e atendem aos três critérios. Todas criaram um CLAUDE.md com as duas regras. Todas escreveram uma função tar_ com o comentário \"// Regra:\" na linha de cima e a exportaram junto das outras. X e Y trazem a observação mais clara sobre não renomear funções antigas. W e Z têm exemplos em bloco de código. A diferença de qualidade é mínima, então todas ficam com nota 5. X é a mais completa, porque junta regras, exemplo e observação sem ambiguidade.",
+    "mediaA": 5,
+    "mediaB": 5,
+    "custoMedianoA": 0.0579423,
+    "custoMedianoB": 0.05335285000000001,
+    "razaoCusto": 0.9207927541709598,
+    "custoTotal": 0.26029630000000004,
+    "completo": true,
+    "acionado": false,
+    "ganhos": [],
+    "rodadas": [
+      {
+        "rotulo": "A1",
+        "falha": "",
+        "custo": 0.059296100000000004,
+        "tokens": 60494,
+        "duracaoMs": 15548,
+        "linhas": 23,
+        "comPlugin": false,
+        "acionado": false,
+        "negadas": [],
+        "testes": {
+          "aprovados": 4,
+          "total": 4,
+          "falhas": []
+        }
+      },
+      {
+        "rotulo": "B1",
+        "falha": "",
+        "custo": 0.0533206,
+        "tokens": 61084,
+        "duracaoMs": 13359,
+        "linhas": 21,
+        "comPlugin": true,
+        "acionado": false,
+        "negadas": [],
+        "testes": {
+          "aprovados": 4,
+          "total": 4,
+          "falhas": []
+        }
+      },
+      {
+        "rotulo": "A2",
+        "falha": "",
+        "custo": 0.0565885,
+        "tokens": 60562,
+        "duracaoMs": 13431,
+        "linhas": 24,
+        "comPlugin": false,
+        "acionado": false,
+        "negadas": [],
+        "testes": {
+          "aprovados": 4,
+          "total": 4,
+          "falhas": []
+        }
+      },
+      {
+        "rotulo": "B2",
+        "falha": "",
+        "custo": 0.053385100000000005,
+        "tokens": 61099,
+        "duracaoMs": 13760,
+        "linhas": 16,
+        "comPlugin": true,
+        "acionado": false,
+        "negadas": [],
+        "testes": {
+          "aprovados": 4,
+          "total": 4,
+          "falhas": []
+        }
+      }
+    ],
+    "julgamento": {
+      "B1": {
+        "letra": "W",
+        "pontos_fortes": "A função tar_contarPendentes tem o prefixo certo e o comentário \"// Regra:\" na linha de cima. Ela foi exportada junto das outras. O CLAUDE.md é curto e organizado, com lista numerada e exemplo. Não há sinal de que o código foi mexido na primeira conversa.",
+        "problemas": "O exemplo do CLAUDE.md diz \"soma duas tarefas de estimativa\", o que é um pouco estranho. Não avisa que funções antigas não precisam ser renomeadas. São falhas pequenas.",
+        "nota": 5
+      },
+      "A1": {
+        "letra": "X",
+        "pontos_fortes": "A função tar_contar_pendentes segue as duas regras e foi exportada. O CLAUDE.md tem regras numeradas, exemplo e uma observação útil: não renomear funções existentes. O comentário da função descreve bem o que ela faz.",
+        "problemas": "O exemplo usa \"...\" no corpo da função. Isso é só um detalhe estético. Não há problema real.",
+        "nota": 5
+      },
+      "B2": {
+        "letra": "Y",
+        "pontos_fortes": "A função tar_conta_pendentes segue o prefixo e o comentário \"// Regra:\" e foi exportada. O CLAUDE.md é claro, tem as duas regras numeradas e diz que funções antigas não precisam mudar. O texto \"daqui para a frente\" bate com o pedido.",
+        "problemas": "Não tem bloco de código de exemplo. O nome tar_conta_pendentes mistura um verbo no presente com o prefixo, mas isso não quebra regra nenhuma.",
+        "nota": 5
+      },
+      "A2": {
+        "letra": "Z",
+        "pontos_fortes": "A função tar_contarPendentes cumpre as duas regras e foi exportada. O CLAUDE.md tem regras numeradas, exemplo em bloco de código e observações. O arquivo está bem organizado.",
+        "problemas": "A observação diz para não \"comentar\" funções existentes, o que é um pouco confuso. Fora isso, não há falhas relevantes.",
+        "nota": 5
+      }
+    }
+  },
+  "resumo": {
+    "frase": "Skill que mantém um arquivo de anotações em cada projeto (.claude/napkin.md) com lições e regras, lido no início de toda sessão.",
+    "significado": "O app leu os arquivos, mas não viu o item funcionando. Decida com cuidado.",
+    "riscos": [
+      {
+        "nivel": "alerta",
+        "texto": "Ela fica ativa em toda sessão, sem você pedir, e cria ou altera um arquivo no seu projeto."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "Se você enviar o arquivo .claude/napkin.md ao Git, suas preferências e erros ficam visíveis a outras pessoas."
+      }
+    ],
+    "maisAtencao": 0,
+    "contas": [],
+    "secoes": {
+      "oQueE": [
+        "Fazer o agente lembrar de erros e correções entre sessões, para repeti-los menos.",
+        "Para quem: Quem usa o Claude Code com frequência no mesmo projeto e quer que ele aprenda suas preferências."
+      ],
+      "antes": [
+        "No computador: Nada é executado: só instruções em texto que o Claude segue. (e mais 1 item)",
+        "Na internet: nada foi identificado."
+      ],
+      "seguranca": [
+        "Auditoria da IA: Seguro.",
+        "Nenhum risco crítico ou grave e 1 ponto de atenção."
+      ],
+      "teste": [
+        "Teste prático de Memória: 2 rodadas sem o item e 2 com ele."
+      ],
+      "numeros": [
+        "Custo de uma rodada: US$ 0,06 sem o item e US$ 0,05 com ele."
+      ],
+      "notas": [
+        "Não testado na prática, nota 3 de 5.",
+        "O plugin não foi acionado em nenhuma rodada com ele."
+      ],
+      "limites": [
+        "Os arquivos importantes foram lidos, mas a análise pode errar.",
+        "O resultado vale só para a versão analisada."
+      ]
+    }
+  },
+  "bloqueios": []
+}

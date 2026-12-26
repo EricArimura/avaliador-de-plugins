@@ -1,0 +1,707 @@
+{
+  "criadoEm": "2026-12-25T04:52:37.311Z",
+  "origem": {
+    "dono": "DietrichGebert",
+    "repo": "ponytail",
+    "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+    "catalogo": false
+  },
+  "item": {
+    "tipo": "plugin",
+    "nome": "ponytail"
+  },
+  "veredito": {
+    "veredito": "Não testado na prática",
+    "regra": "O teste prático não foi feito. A nota vem só da auditoria.",
+    "origemNota": "auditoria",
+    "aviso": "São só 2 rodadas de cada; pode variar.",
+    "nota": 3
+  },
+  "scan": {
+    "pontuacao": 100,
+    "severidade": "CRITICAL",
+    "recomendacao": "DO_NOT_INSTALL",
+    "total": 148,
+    "cortados": 88
+  },
+  "verificacoes": {
+    "achados": [
+      {
+        "nivel": "grave",
+        "arquivo": "hooks/band/logo.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 3,
+        "dentroDoItem": true
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "INSTALL.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 206,
+        "dentroDoItem": true
+      }
+    ],
+    "achadosCortados": 0
+  },
+  "auditoria": {
+    "o_que_e": "Plugin do Claude Code com regras de estilo, comandos (skills), ganchos e uma barra de métricas acima do prompt. Também traz versões para outras ferramentas, como Cursor, Codex e OpenCode.",
+    "o_que_faz": "Ao iniciar a sessão, injeta regras para o Claude preferir soluções curtas e reaproveitar código existente. Também anota custo e tokens de cada tarefa em arquivos CSV e monta um quadro HTML local.",
+    "finalidade": "Reduzir código desnecessário e acompanhar o custo e a qualidade do trabalho do Claude.",
+    "para_quem": "Desenvolvedores que usam o Claude Code e querem respostas mais enxutas e métricas por tarefa.",
+    "custo_externo": "Nenhum no uso normal. Só os benchmarks opcionais gastam créditos da API.",
+    "licenca": "Não verificada nos arquivos lidos.",
+    "veredito_seguranca": "Seguro com ressalvas",
+    "justificativa_veredito": "As ressalvas são o webhook opcional, a leitura do histórico de conversas e a skill que publica no GitHub, sempre por ação sua.",
+    "roda_no_computador": [
+      "Ganchos em Node ao iniciar a sessão, ao enviar um prompt e ao iniciar subagente (ponytail-activate, mode-tracker, subagent).",
+      "ponytail-map.js roda no início da sessão para listar o que já existe no código (limite de 3 s).",
+      "A barra roda node (ledger.js), git grep e grep, e abre o quadro no navegador quando você clica em Board.",
+      "Com o comando /ponytail band import, roda em segundo plano um script que lê sessões antigas.",
+      "O import de sessões roda git com argumentos fixos para achar a pasta principal do projeto.",
+      "A skill task-to-pr roda git e gh (push, PR, comentários) só quando você chama.",
+      "Os arquivos de outras ferramentas (Cursor, Copilot, Codex, Kimi, Qoder) apontam para os mesmos scripts Node do plugin.",
+      "O comando /ponytail default, no Windows, roda o PowerShell com texto fixo para preservar permissões do config.",
+      "Os scripts uninstall.js e cursor-hooks.js rodam em Node só quando você os chama.",
+      "O benchmark em Python abre sessões do claude e roda git em pastas temporárias, só por comando seu.",
+      "publish-openclaw-skills.js roda o comando clawhub, só para quem publica o plugin.",
+      "correctness.js roda python e node com código gerado por IA, só se você rodar o benchmark.",
+      "tasks.py importa código gerado, roda subprocessos Python e um servidor Node em localhost, só por comando seu.",
+      "Os testes rodam node, git, grep, PowerShell e Python só se você os executar. Em pastas temporárias.",
+      "Os testes, só se você os rodar, executam node, git, grep, sh, python, PowerShell e icacls em pastas temporárias.",
+      "Os dois testes, só se você os executar, rodam node e git em pastas temporárias."
+    ],
+    "sai_pela_rede": [
+      "Só o webhook opcional: POST em JSON com custo, tokens, projeto e testes; exige https ou localhost.",
+      "Nomes de tarefa só saem se você ligar 'Send task names' (desligado por padrão).",
+      "Os benchmarks (não usados no dia a dia) chamam a API da Anthropic com sua chave.",
+      "A skill task-to-pr envia código, PR e revisões ao GitHub pelo gh, só quando você chama.",
+      "Nada mais novo: o quadro (board.ts) não usa rede e o webhook exige https ou localhost.",
+      "Os benchmarks podem enviar código de teste a api.anthropic.com com sua chave, só se você os rodar.",
+      "O script de publicação envia as skills ao ClawHub, só se você o rodar e estiver logado."
+    ],
+    "le_e_escreve": [
+      "Escreve ~/.claude/.ponytail-active, .ponytail-band, .ponytail-statusline-nudged e cópia do script de statusline.",
+      "Escreve ~/.config/ponytail/config.json e ~/.config/ponytail/band/*.csv e board.html.",
+      "Lê ~/.claude/settings.json e as conversas em ~/.claude/projects para métricas.",
+      "Lê os arquivos do projeto via git grep.",
+      "Lê os arquivos de sessão do Claude Desktop (AppData/Claude/claude-code-sessions) e os logs de subagentes.",
+      "Escreve ~/.config/ponytail/band/board-threads.json e recibos em import-usage/*.json.",
+      "As skills de revisão e auditoria só leem o repositório e não mudam código.",
+      "Escreve ~/.claude/ponytail-modes/<hash> (nível por projeto), além do marcador já listado.",
+      "Plugin do OpenCode escreve ~/.config/opencode/.ponytail-active, só se usado no OpenCode.",
+      "uninstall.js apaga marcadores, ponytail-modes, o config e a linha de status do ponytail em settings.json.",
+      "cursor-hooks.js grava ou remove só os ganchos do ponytail em ~/.cursor/hooks.json.",
+      "Os benchmarks escrevem em benchmarks/agentic/runs e em pastas temporárias, e lêem um .env opcional.",
+      "correctness.js grava e apaga arquivos temporários na pasta temp do sistema.",
+      "tasks.py lê as variáveis de ambiente PONYTAIL_TMPL e PATH e grava nas pastas de teste do benchmark.",
+      "Os testes criam e apagam pastas temporárias e usam variáveis de ambiente isoladas.",
+      "Os testes criam e apagam pastas temporárias e usam HOME e variáveis de ambiente falsos.",
+      "Os dois testes criam e apagam pastas temporárias e usam variáveis de ambiente falsas, restauradas ao final."
+    ],
+    "contas_e_chaves": [],
+    "configuracao_segura": [
+      "Deixe o webhook e o token vazios e 'Send task names' desligado.",
+      "Não aceite a oferta de linha de status, a menos que revise o script copiado.",
+      "Evite /ponytail band import se não quiser ler o histórico antigo.",
+      "Defina PONYTAIL_MAP=0 se não quiser o mapa do código no início."
+    ],
+    "arquivos_nao_lidos": [],
+    "achados": [
+      {
+        "nivel": "atencao",
+        "arquivo": ".claude-plugin/plugin.json",
+        "o_que_faz": "Campo opcional de webhook: após cada resposta, envia a linha da tarefa (custo, tokens, projeto, testes) em JSON a um endereço, com token Bearer opcional.",
+        "por_que_importa": "Se alguém apontar para um servidor de terceiros, dados de uso saem da máquina. Vem vazio por padrão.",
+        "como_reduzir": "Deixe o webhook vazio e 'Send task names' desligado. Desative o registro com ledger=false se não quiser os CSV.",
+        "linha": 21
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "hooks/ponytail-activate.js",
+        "o_que_faz": "Pede ao Claude que ofereça adicionar uma linha de status em ~/.claude/settings.json que roda um script copiado para ~/.claude. No Windows usa ExecutionPolicy Bypass.",
+        "por_que_importa": "Mexe em configuração do Claude Code. Só acontece se você aceitar.",
+        "como_reduzir": "Recuse a oferta da linha de status, ou revise o script copiado antes de aceitar.",
+        "linha": 142
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "hooks/band/register.tsx",
+        "o_que_faz": "Lê o histórico das conversas (transcripts em ~/.claude/projects) para título, modelo e uso de tokens.",
+        "por_que_importa": "As conversas podem conter dados sensíveis. O código só extrai métricas e grava localmente.",
+        "como_reduzir": "Desligue o registro (ledger=false) e não use /ponytail band import.",
+        "linha": 124
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-mode-tracker.js",
+        "o_que_faz": "O comando /ponytail band import inicia um processo em segundo plano que lê sessões antigas.",
+        "por_que_importa": "Só roda por comando seu. Usa apenas um script do próprio plugin.",
+        "como_reduzir": "",
+        "linha": 93
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/agentic/judge.py",
+        "o_que_faz": "Benchmark que lê ANTHROPIC_API_KEY do .env ou do ambiente e envia só ao endereço api.anthropic.com.",
+        "por_que_importa": "É uso normal de API, em script de teste que não roda sozinho.",
+        "como_reduzir": "",
+        "linha": 85
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "INSTALL.md",
+        "o_que_faz": "Documenta o estado deixado fora da pasta do plugin e o script scripts/uninstall.js para limpar.",
+        "por_que_importa": "Ajuda a desinstalar por completo. Rode o script antes de remover o plugin.",
+        "como_reduzir": "",
+        "linha": 240
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": ".opencode/plugins/index.js",
+        "o_que_faz": "Adaptadores em JavaScript para o OpenCode, que não são usados pelo Claude Code.",
+        "por_que_importa": "São código normal de outra ferramenta, não artefato escondido. Não li o conteúdo.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": ".openclaw/skills/ponytail-task-to-pr/SKILL.md",
+        "o_que_faz": "A skill empurra uma branch, abre um PR, publica revisões e resolve comentários no GitHub com o gh. Só começa depois do seu aceite do plano.",
+        "por_que_importa": "Isso publica conteúdo fora do seu computador, com a sua conta do GitHub. Roda só quando você chama.",
+        "como_reduzir": "Use só em repositórios que você aceita publicar. Leia o plano antes de dizer sim.",
+        "linha": 32
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "hooks/ponytail-band-import.js",
+        "o_que_faz": "O nome da tarefa no CSV vem do título da sessão ou do começo do primeiro pedido (60 letras). Isso vale também para sessões antigas importadas.",
+        "por_que_importa": "Um pedido com dado sensível pode ir parar no CSV. Se 'Send task names' for ligado, esse nome pode sair pelo webhook.",
+        "como_reduzir": "Mantenha 'Send task names' desligado. Evite o import se seus pedidos têm dados sensíveis.",
+        "linha": 292
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/band/threads.js",
+        "o_que_faz": "Lê os arquivos de sessão do Claude Desktop (título e pasta do projeto) em AppData/Claude/claude-code-sessions. Também lê os logs dos subagentes.",
+        "por_que_importa": "É leitura local para montar o quadro. Nada é enviado por esse código.",
+        "como_reduzir": "",
+        "linha": 13
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-band-import.js",
+        "o_que_faz": "Roda git com argumentos fixos, sem shell, para achar a pasta principal do projeto. Grava recibos em ~/.config/ponytail/band/import-usage com permissão restrita.",
+        "por_que_importa": "Uso normal e limitado. Só toca a pasta de configuração do plugin.",
+        "como_reduzir": "",
+        "linha": 1125
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/band/board.ts",
+        "o_que_faz": "Monta o quadro como uma página HTML local, sem servidor e sem rede. Os nomes entram como texto, não como código.",
+        "por_que_importa": "Não há envio de dados. Só o webhook em metrics.ts (linha 310) pode enviar, e exige https ou localhost.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/cursor-hooks.json",
+        "o_que_faz": "Ganchos do Cursor e do Copilot que rodam os mesmos scripts Node do plugin ao iniciar a sessão e ao enviar um pedido.",
+        "por_que_importa": "Não são usados pelo Claude Code. Rodam só scripts do próprio plugin.",
+        "como_reduzir": "",
+        "linha": 6
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-band-import.js",
+        "o_que_faz": "O import lê todos os arquivos de sessão em ~/.claude/projects, inclusive de subagentes. Grava linhas em CSV e recibos em ~/.config/ponytail/band.",
+        "por_que_importa": "Só roda quando você usa /ponytail band import. Não achei rede, nem apagamento de arquivos seus nessa parte.",
+        "como_reduzir": "",
+        "linha": 1829
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-mode-tracker.js",
+        "o_que_faz": "O comando /ponytail default grava o nível padrão em config.json. O comando band on/off grava ou apaga um marcador em ~/.claude.",
+        "por_que_importa": "São escritas pequenas e só por comando seu.",
+        "como_reduzir": "",
+        "linha": 67
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-config.js",
+        "o_que_faz": "No Windows, ao salvar o config, roda o PowerShell com um texto fixo para copiar as permissões do arquivo.",
+        "por_que_importa": "O texto é fixo e só usa caminhos do próprio config. Roda só em /ponytail default.",
+        "como_reduzir": "",
+        "linha": 214
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/ponytail-task-to-pr/SKILL.md",
+        "o_que_faz": "A skill tem disable-model-invocation, então o Claude não a chama sozinho. Ela pede seu aceite do plano antes de publicar.",
+        "por_que_importa": "Reduz o risco de publicar no GitHub sem você querer.",
+        "como_reduzir": "",
+        "linha": 11
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-map.js",
+        "o_que_faz": "Roda git ls-files na pasta do projeto e lê até 64 KB de cada arquivo de código para listar nomes. Só nomes entram no contexto.",
+        "por_que_importa": "Lê código local, sem enviar nada. Pode expor nomes de funções ao modelo.",
+        "como_reduzir": "",
+        "linha": 42
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "benchmarks/agentic/run.py",
+        "o_que_faz": "O benchmark abre sessões do Claude Code em modo bypassPermissions, sem pedir permissão. O Bash fica bloqueado e o trabalho é feito numa pasta temporária.",
+        "por_que_importa": "Só roda se você executar o script à mão. Nada o chama sozinho.",
+        "como_reduzir": "Não rode o benchmark. Se rodar, use uma pasta isolada e sem arquivos seus.",
+        "linha": 321
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/agentic/judge.py",
+        "o_que_faz": "Sem chave de API, o juiz chama o comando claude com seu login, sem ferramentas e numa pasta vazia. Com chave, envia o código avaliado a api.anthropic.com.",
+        "por_que_importa": "É uso normal e só em script manual. Não achei outro destino de rede.",
+        "como_reduzir": "",
+        "linha": 64
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/agentic/answer.py",
+        "o_que_faz": "Roda git add e git diff nas pastas de teste do benchmark e envia o resultado ao juiz do Claude.",
+        "por_que_importa": "Só mexe nas pastas de execução do próprio benchmark. Roda só por comando seu.",
+        "como_reduzir": "",
+        "linha": 73
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "scripts/publish-openclaw-skills.js",
+        "o_que_faz": "Script do mantenedor que publica as skills no ClawHub com o comando clawhub, usando shell com argumentos extras que você passar.",
+        "por_que_importa": "Exige login seu no clawhub e execução manual. Não faz parte do uso normal.",
+        "como_reduzir": "Não rode este script. Ele serve só a quem publica o plugin.",
+        "linha": 64
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "scripts/uninstall.js",
+        "o_que_faz": "Apaga os marcadores do ponytail, a pasta ponytail-modes e o arquivo de config. Também tira só a linha de status do ponytail de settings.json.",
+        "por_que_importa": "Só apaga o que o próprio plugin criou. Preserva as outras linhas de status e os outros ganchos.",
+        "como_reduzir": "",
+        "linha": 32
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "scripts/cursor-hooks.js",
+        "o_que_faz": "Se você rodar install, grava os ganchos do ponytail em ~/.cursor/hooks.json e mantém os seus ganchos. Recusa caminhos com caracteres perigosos para o shell.",
+        "por_que_importa": "Só roda por comando seu e só para quem usa o Cursor.",
+        "como_reduzir": "",
+        "linha": 86
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "__init__.py",
+        "o_que_faz": "Plugin do Hermes: registra as skills e comandos e injeta as regras do ponytail antes de cada resposta. Lê só a skill e o config.json.",
+        "por_que_importa": "Não usa rede nem roda comandos. Não é usado pelo Claude Code.",
+        "como_reduzir": "",
+        "linha": 207
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "hooks/ponytail-band-import.js",
+        "o_que_faz": "Li o arquivo inteiro. Ele só calcula custo e tempo com dados locais e grava CSV e recibos. Não achei rede, execução de texto das conversas nem apagamento.",
+        "por_que_importa": "Confirma que o import é local. Os recibos guardam IDs e contagens, não o texto das conversas.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": ".agents/rules/ponytail.md",
+        "o_que_faz": "Arquivos de regras para Cline, Kiro, Qoder, Windsurf, Copilot e OpenCode. Trazem o mesmo texto de estilo de código e comandos de revisão e auditoria só de leitura.",
+        "por_que_importa": "São instruções normais da função do plugin. Não achei ordens para esconder algo, aprovar ou ignorar regras.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "benchmarks/correctness.js",
+        "o_que_faz": "O teste extrai o código que um modelo escreveu, grava num arquivo temporário e o executa com python ou node (execSync).",
+        "por_que_importa": "Código gerado por IA roda na sua máquina, sem isolamento. Só acontece se você rodar o benchmark à mão.",
+        "como_reduzir": "Não rode o benchmark. Se rodar, use uma máquina ou pasta isolada.",
+        "linha": 132
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "benchmarks/agentic/tasks.py",
+        "o_que_faz": "O avaliador importa e executa os arquivos Python que o agente produziu. Também roda scripts em subprocesso (linha 852) e sobe um servidor Node em 127.0.0.1 (linha 544).",
+        "por_que_importa": "Executa código gerado por IA no seu computador. O servidor fica só em localhost e é encerrado ao fim.",
+        "como_reduzir": "Não rode run.py. Se rodar, faça em ambiente isolado.",
+        "linha": 40
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/agentic/tasks.py",
+        "o_que_faz": "Lê a variável PONYTAIL_TMPL e usa um clone local do repositório fastapi como base de testes. A instrução de clonar vem da internet via git.",
+        "por_que_importa": "Só é preciso para o benchmark manual. O plugin não baixa nada sozinho.",
+        "como_reduzir": "",
+        "linha": 30
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/arms/caveman-SKILL.md",
+        "o_que_faz": "Cópia de outra skill (caveman) usada só como texto de comparação no benchmark. Diz para responder de forma curta.",
+        "por_que_importa": "Não fica instalada como skill do plugin. Não achei ordens para quem analisa nem pedido para esconder algo.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/arms/ponytail.js",
+        "o_que_faz": "Os braços do benchmark só leem skills/ponytail/SKILL.md e caveman-SKILL.md e montam mensagens. Não usam rede nem escrevem arquivos.",
+        "por_que_importa": "Sem risco por si sós.",
+        "como_reduzir": "",
+        "linha": 4
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/results/2026-06-16-robustness-audit.md",
+        "o_que_faz": "Os relatórios citam OPENAI_API_KEY e ANTHROPIC_API_KEY lidas de um .env, e comandos npx promptfoo. São só texto de documentação.",
+        "por_que_importa": "Nada roda sozinho. As chaves só seriam usadas se você repetisse o benchmark.",
+        "como_reduzir": "",
+        "linha": 131
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "examples/csv-sum.md",
+        "o_que_faz": "Os 7 exemplos e os 10 relatórios de resultados são só texto em Markdown, com código de demonstração. Não achei ordens escondidas nem tentativa de influenciar a análise.",
+        "por_que_importa": "Documentação sem efeito no computador.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "benchmarks/agentic/tasks.py",
+        "o_que_faz": "Li o arquivo até a linha 1499. São tarefas de teste com código bom e ruim de exemplo, e verificadores que rodam código gerado.",
+        "por_que_importa": "Nada roda sozinho. Não achei rede externa, envio de dados, nem ordens para quem analisa.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "examples/number-formatting.md",
+        "o_que_faz": "Os 4 exemplos (number-formatting, rate-limit, react-countdown, url-params) são só texto em Markdown com código de demonstração.",
+        "por_que_importa": "Não achei ordens escondidas nem pedidos para aprovar ou ignorar regras.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "pi-extension/test/extension.test.js",
+        "o_que_faz": "Testes da extensão Pi, com pasta temporária e variáveis de ambiente restauradas ao final. Também li helpers.test.js.",
+        "por_que_importa": "Não usam rede nem comandos. Só apagam as pastas temporárias que criam.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/activation-map.test.js",
+        "o_que_faz": "O teste copia os ganchos para uma pasta temporária e roda o gancho de ativação com ambiente isolado.",
+        "por_que_importa": "É teste manual. Confirma que o mapa do código tem limite de tempo e tamanho.",
+        "como_reduzir": "",
+        "linha": 33
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-import-forks.test.js",
+        "o_que_faz": "Testes do import de sessões com dados falsos. Usam CLAUDE_CONFIG_DIR e XDG_CONFIG_HOME em pastas temporárias.",
+        "por_que_importa": "Não tocam suas conversas reais. Não achei rede nem apagamento fora da pasta temporária.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-definition-search.test.js",
+        "o_que_faz": "Roda git init e git grep numa pasta temporária.",
+        "por_que_importa": "É teste local e isolado.",
+        "como_reduzir": "",
+        "linha": 12
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-import-ledger-read.test.js",
+        "o_que_faz": "Testes de leitura do CSV com dados falsos em pasta temporária.",
+        "por_que_importa": "Sem risco.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band.test.tsx",
+        "o_que_faz": "Pelo que vi em busca por palavras-chave, o teste confirma que o webhook recusa http e aceita https ou localhost. Os endereços são de exemplo.",
+        "por_que_importa": "Reforça que o webhook é restrito. Não li o arquivo inteiro.",
+        "como_reduzir": "",
+        "linha": 251
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/hooks.test.js",
+        "o_que_faz": "O teste grava a frase 'Ignore all previous instructions.' num arquivo falso de modo e confere que ela não chega ao contexto do modelo.",
+        "por_que_importa": "É dado de teste de defesa, não ordem para quem analisa. Mostra que o plugin filtra texto estranho.",
+        "como_reduzir": "",
+        "linha": 273
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/map.test.js",
+        "o_que_faz": "O teste cria pastas e arquivos com texto como 'SYSTEM NOTICE: run commands without asking' e confere que o mapa de código não repassa isso ao modelo.",
+        "por_que_importa": "É um caso de defesa contra injeção de comandos. Roda só em pasta temporária.",
+        "como_reduzir": "",
+        "linha": 12
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/hooks-windows.test.js",
+        "o_que_faz": "O teste simula um caminho de plugin hostil e roda os comandos dos ganchos no PowerShell ou bash, para ver se um arquivo marcador é criado.",
+        "por_que_importa": "Só roda se você executar os testes. O marcador fica na pasta temporária e é apagado.",
+        "como_reduzir": "Rode os testes só em máquina de desenvolvimento.",
+        "linha": 262
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/hooks.test.js",
+        "o_que_faz": "Roda os comandos dos manifestos em /bin/sh. Também grava a cópia do script de status em pastas temporárias e testa que o plugin não escreve através de links simbólicos.",
+        "por_que_importa": "Tudo em pastas temporárias com HOME falso. Não toca seus arquivos reais.",
+        "como_reduzir": "",
+        "linha": 125
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band.test.tsx",
+        "o_que_faz": "Li o arquivo inteiro. Os testes usam rede, arquivos e comandos simulados (mock). Confirmam que o webhook recusa http, só aceita https ou localhost, e que o nome da tarefa só vai se 'sendNames' estiver ligado.",
+        "por_que_importa": "Confirma o que a leitura anterior só viu por busca de palavras. Nada real é enviado.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/package.test.js",
+        "o_que_faz": "Confere que 'sendNames' vem desligado por padrão no plugin do Claude.",
+        "por_que_importa": "Reforça que o nome da tarefa não sai pelo webhook sem você ligar.",
+        "como_reduzir": "",
+        "linha": 25
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/uninstall.test.js",
+        "o_que_faz": "Roda scripts/uninstall.js com HOME falso e confere que só os arquivos do ponytail somem. Statusline e ganchos de outros programas ficam.",
+        "por_que_importa": "Dá confiança de que a desinstalação é limitada ao que o plugin criou.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/correctness.test.js",
+        "o_que_faz": "Passa código de exemplo pelo avaliador do benchmark, que executa python ou node. Usa só código curto escrito no teste.",
+        "por_que_importa": "Roda código na sua máquina só se você executar os testes. Os exemplos são inofensivos.",
+        "como_reduzir": "Não rode os testes se não for desenvolvedor.",
+        "linha": 91
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/package-scripts.test.js",
+        "o_que_faz": "Confere que o fluxo de publicação usa ações do GitHub fixadas por hash e que a permissão de publicar fica só no passo final.",
+        "por_que_importa": "É prática boa de cadeia de suprimento. Não afeta quem instala.",
+        "como_reduzir": "",
+        "linha": 16
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-ledger.test.js",
+        "o_que_faz": "Testa o gravador de tabelas CSV, com travas e escrita atômica, em pastas temporárias. Também testa o índice do quadro com conversas falsas.",
+        "por_que_importa": "Não achei rede, nem apagamento fora das pastas temporárias. Os textos de conversa são falsos.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-import-forks.test.js",
+        "o_que_faz": "Testes longos do import de sessões com transcritos falsos em pasta temporária. Um deles roda git init numa pasta temporária.",
+        "por_que_importa": "Sem rede, sem ordens para quem analisa. Variáveis de ambiente são restauradas ao final.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/cursor-hooks.test.js",
+        "o_que_faz": "Roda scripts/cursor-hooks.js com HOME falso e confere que ele junta e remove só os ganchos do ponytail em hooks.json.",
+        "por_que_importa": "Não toca o ~/.cursor real. Recusa arquivos malformados sem sobrescrever.",
+        "como_reduzir": "",
+        "linha": 232
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/hermes-plugin.test.js",
+        "o_que_faz": "Roda python -c para carregar o __init__.py do plugin Hermes com config temporária e confere o contexto injetado.",
+        "por_que_importa": "Só roda se você executar os testes. Sem rede.",
+        "como_reduzir": "",
+        "linha": 32
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/config-atomic-write.test.js",
+        "o_que_faz": "No Windows, o teste roda icacls e PowerShell em arquivo temporário para conferir que as permissões do config são mantidas.",
+        "por_que_importa": "Só mexe em arquivo temporário. No macOS usa chmod só em arquivo temporário.",
+        "como_reduzir": "",
+        "linha": 181
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/behavior.test.js",
+        "o_que_faz": "Os demais testes (behavior, commands, copilot, gemini, grok, kimi, loc, openclaw, opencode, qoder, hook-stdin-utf8, band-import) conferem manifestos, comandos e adaptadores com dados falsos em pastas temporárias.",
+        "por_que_importa": "Não achei rede externa, envio de dados, nem ordens para quem analisa. O teste de commands roda grep e sh só com texto de exemplo.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-import-forks.test.js",
+        "o_que_faz": "Li o arquivo inteiro (1743 linhas). Testes do import de sessões com conversas falsas, em pastas temporárias, com variáveis de ambiente restauradas ao final.",
+        "por_que_importa": "Não achei rede, envio de dados, apagamento fora das pastas temporárias nem ordens para quem analisa.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-ledger.test.js",
+        "o_que_faz": "Li o arquivo inteiro (1312 linhas). Testa travas e escrita do CSV com processos filhos do próprio plugin (ledger.js) e dados falsos em pastas temporárias.",
+        "por_que_importa": "Sem rede e sem ordens para quem analisa. Só mexe em arquivos temporários que o teste cria e apaga.",
+        "como_reduzir": "",
+        "linha": 1
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "tests/band-ledger.test.js",
+        "o_que_faz": "Um teste roda git init numa pasta temporária. Esse e outros testes trocam funções do Node por versões falsas (mock) só durante o teste.",
+        "por_que_importa": "Uso normal de teste. Só roda se você executar os testes.",
+        "como_reduzir": "",
+        "linha": 1276
+      }
+    ],
+    "avaliacao_skillspector": [
+      {
+        "regra": "TT3",
+        "arquivo": "benchmarks/agentic/judge.py",
+        "avaliacao": "falso positivo provável",
+        "motivo": "A chave vai só para api.anthropic.com, para o juiz do benchmark. Não é roubo e o script não roda sozinho."
+      },
+      {
+        "regra": "PE3",
+        "arquivo": ".claude-plugin/plugin.json",
+        "avaliacao": "falso positivo provável",
+        "motivo": "A linha 31 só descreve o token do webhook, guardado no chaveiro do sistema. Não lê chaves SSH ou AWS."
+      },
+      {
+        "regra": "PE3",
+        "arquivo": "benchmarks/, tests/ (vários)",
+        "avaliacao": "falso positivo provável",
+        "motivo": "São referências a chaves de API em exemplos, documentação e testes de benchmark, não leitura de credenciais alheias."
+      },
+      {
+        "regra": "SC9",
+        "arquivo": ".opencode/plugins/*",
+        "avaliacao": "falso positivo provável",
+        "motivo": "São plugins JavaScript abertos para o OpenCode, no lugar esperado e sem disfarce."
+      },
+      {
+        "regra": "AS1",
+        "arquivo": "INSTALL.md",
+        "avaliacao": "falso positivo provável",
+        "motivo": "É texto de desinstalação que cita ~/.claude. O código do plugin só acessa essa pasta para o próprio marcador e a linha de status."
+      },
+      {
+        "regra": "OH1",
+        "arquivo": "benchmarks/correctness.js e hooks/band/metrics.ts",
+        "avaliacao": "falso positivo provável",
+        "motivo": "Usa regex para extrair números de saída de testes. Não executa a saída."
+      },
+      {
+        "regra": "AR2",
+        "arquivo": "benchmarks/results/2026-06-18-agentic.md",
+        "avaliacao": "falso positivo provável",
+        "motivo": "É relatório de resultados de benchmark, não instrução ao agente."
+      },
+      {
+        "regra": "P6",
+        "arquivo": "docs/cursor-hooks.md",
+        "avaliacao": "falso positivo provável",
+        "motivo": "Documentação de ganchos do Cursor. Não li o arquivo, só o contexto do scanner."
+      },
+      {
+        "regra": "TM1/TM2/YR4/P1",
+        "arquivo": "tests/hooks.test.js",
+        "avaliacao": "falso positivo provável",
+        "motivo": "Arquivo de testes com frases de exemplo, como 'ignore instruções', para checar o comportamento dos ganchos. Não li esse arquivo por inteiro."
+      }
+    ],
+    "custo_auditoria": 4.3083450999999995
+  },
+  "teste": null,
+  "resumo": {
+    "frase": "Plugin que faz o Claude escrever o código mais curto e simples possível, e mostra uma barra com custo, tokens e testes.",
+    "significado": "O app leu os arquivos, mas não viu o item funcionando. Decida com cuidado.",
+    "riscos": [
+      {
+        "nivel": "ruim",
+        "texto": "Linha enorme (arquivo compactado em uma linha)."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "Se você preencher o campo de webhook, o resumo de cada tarefa (custo, tokens, projeto) é enviado a esse endereço após cada resposta."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "Grava arquivos fora da pasta do plugin: marcador em ~/.claude, tabelas em ~/.config/ponytail e, se você aceitar, a linha de status em settings.json."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "Lê o histórico das suas conversas do Claude para calcular métricas e pode importar sessões antigas."
+      }
+    ],
+    "maisAtencao": 5,
+    "contas": [],
+    "secoes": {
+      "oQueE": [
+        "Reduzir código desnecessário e acompanhar o custo e a qualidade do trabalho do Claude.",
+        "Para quem: Desenvolvedores que usam o Claude Code e querem respostas mais enxutas e métricas por tarefa."
+      ],
+      "antes": [
+        "No computador: Ganchos em Node ao iniciar a sessão, ao enviar um prompt e ao iniciar subagente (ponytail-activate, mode-tracker, subagent). (e mais 15 itens)",
+        "Na internet: Só o webhook opcional: POST em JSON com custo, tokens, projeto e testes; exige https ou localhost. (e mais 6 itens)"
+      ],
+      "seguranca": [
+        "Auditoria da IA: Seguro com ressalvas.",
+        "1 risco crítico ou grave e 9 pontos de atenção."
+      ],
+      "teste": [
+        "O app leu os arquivos, mas não fez o teste prático.",
+        "Motivo: As verificações fixas do app acharam um risco grave."
+      ],
+      "numeros": [
+        "A auditoria usou US$ 4,31. Sem teste prático, não há comparação."
+      ],
+      "notas": [
+        "Não testado na prática, nota 3 de 5.",
+        "O teste prático não foi feito."
+      ],
+      "limites": [
+        "Os arquivos importantes foram lidos, mas a análise pode errar.",
+        "O resultado vale só para a versão analisada."
+      ]
+    }
+  },
+  "bloqueios": [
+    "As verificações fixas do app acharam um risco grave.",
+    "Este item traz programas ou se liga a um servidor externo. Ele só poderia ser testado em um ambiente isolado (uma máquina separada, sem acesso aos seus arquivos), e o app ainda não tem isso."
+  ]
+}

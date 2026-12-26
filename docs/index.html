@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatórios do avaliador de plugins</title>
+<meta name="description" content="Análises de plugins e skills do Claude Code, escolhidas à mão.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo"><div class="miolo">
+<h1>Relatórios do avaliador de plugins</h1>
+<p>O avaliador é um app que examina plugins e skills do Claude Code antes da instalação. Ele junta regras próprias, o SkillSpector e uma auditoria feita pelo Claude e, quando dá, um teste prático. Aqui estão alguns relatórios escolhidos à mão; eles podem errar e não são avaliações oficiais.</p>
+<p><a href="https://github.com/EricArimura/avaliador-de-plugins#readme" rel="noopener noreferrer">Como usar o avaliador</a></p>
+</div></header>
+<main class="miolo">
+<h2>Relatórios</h2>
+<article class="cartao">
+<h3>github</h3>
+<p class="suave pequeno"><a href="https://github.com/anthropics/claude-plugins-official" rel="noopener noreferrer">anthropics/claude-plugins-official</a></p>
+<p>Plugin que conecta o Claude Code ao servidor MCP oficial do GitHub para gerenciar repositórios, issues e pull requests.</p>
+<p><span class="selo ">Não testado na prática</span> Nota 3 de 5</p>
+<p class="pequeno">Risco no SkillSpector: 5 de 100. Data da análise: 24/12/2026.</p>
+<p><a href="anthropics-claude-plugins-official-github.html">Ler o relatório<span class="so-leitor">: github</span></a></p>
+</article>
+<article class="cartao">
+<h3>napkin</h3>
+<p class="suave pequeno"><a href="https://github.com/blader/napkin" rel="noopener noreferrer">blader/napkin</a></p>
+<p>Skill que mantém um arquivo de anotações em cada projeto (.claude/napkin.md) com lições e regras, lido no início de toda sessão.</p>
+<p><span class="selo ">Não testado na prática</span> Nota 3 de 5</p>
+<p class="pequeno">Risco no SkillSpector: 0 de 100. Data da análise: 24/12/2026.</p>
+<p><a href="blader-napkin-napkin.html">Ler o relatório<span class="so-leitor">: napkin</span></a></p>
+</article>
+<article class="cartao">
+<h3>Notion</h3>
+<p class="suave pequeno"><a href="https://github.com/makenotion/claude-code-notion-plugin" rel="noopener noreferrer">makenotion/claude-code-notion-plugin</a></p>
+<p>Plugin oficial da Notion que conecta o Claude ao seu espaço do Notion para buscar, criar páginas e tarefas, com modelos de documentação.</p>
+<p><span class="selo ">Não testado na prática</span> Nota 3 de 5</p>
+<p class="pequeno">Risco no SkillSpector: 20 de 100. Data da análise: 24/12/2026.</p>
+<p><a href="makenotion-claude-code-notion-plugin-notion.html">Ler o relatório<span class="so-leitor">: Notion</span></a></p>
+</article>
+<article class="cartao">
+<h3>ponytail</h3>
+<p class="suave pequeno"><a href="https://github.com/DietrichGebert/ponytail" rel="noopener noreferrer">DietrichGebert/ponytail</a></p>
+<p>Plugin que faz o Claude escrever o código mais curto e simples possível, e mostra uma barra com custo, tokens e testes.</p>
+<p><span class="selo ">Não testado na prática</span> Nota 3 de 5</p>
+<p class="pequeno">Risco no SkillSpector: 100 de 100. Data da análise: 25/12/2026.</p>
+<p><a href="dietrichgebert-ponytail-ponytail.html">Ler o relatório<span class="so-leitor">: ponytail</span></a></p>
+</article>
+<section class="cartao">
+<h2>Como ler as notas</h2>
+<ul>
+<li><strong>Nota do avaliador:</strong> de 1 a 5, quanto maior melhor. Sem teste prático, ela vem só da auditoria.</li>
+<li><strong>SkillSpector:</strong> de 0 a 100, em que menor é melhor. Ele procura padrões e pode dar alarme falso.</li>
+<li><strong>Teste prático:</strong> quatro rodadas de uma mesma tarefa, duas sem e duas com o item, para ver se ele ajuda de verdade.</li>
+</ul>
+<h3>Vereditos</h3>
+<ul><li><strong>Descartar:</strong> Não recomendamos instalar.</li><li><strong>Análise incompleta:</strong> Ainda não dá para dizer se é seguro. Complete a análise antes de decidir.</li><li><strong>Não testado na prática:</strong> O app leu os arquivos, mas não viu o item funcionando. Decida com cuidado.</li><li><strong>Manter, provisório:</strong> Ajudou no teste. Pode usar, mas acompanhe os resultados.</li><li><strong>Manter:</strong> Foi bem no teste e nos critérios de segurança do app.</li></ul>
+</section>
+</main>
+</body>
+</html>

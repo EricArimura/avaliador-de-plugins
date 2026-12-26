@@ -165,6 +165,20 @@ Também dá para abrir pelo terminal, dentro da pasta do projeto:
 node servidor.js
 ```
 
+## Site de relatórios
+
+É um site simples, só de leitura, com relatórios escolhidos à mão, feito para o GitHub Pages (pasta `docs/`). Há três comandos:
+
+```
+node site.js incluir <caminho-do-relatorio.json>
+node site.js retirar <nome-do-item>
+node site.js gerar
+```
+
+`incluir` copia do relatório só o que o site mostra (em `site/`) e gera as páginas. `retirar` tira um item. `gerar` refaz as páginas. O programa troca caminhos de pastas do computador e recusa gravar se achar o nome do usuário, um e-mail ou algo com cara de chave. Mesmo assim, leia as páginas antes de publicar.
+
+**Nada é publicado sozinho.** Só vai para a internet o que você enviar ao GitHub.
+
 ## Custo
 
 Os valores em US$ são **estimativas a preço de API**. Na assinatura do Claude você não paga esse valor à parte: ele consome o limite de uso do plano. A auditoria tem limite de US$ 1,50. Se o Claude deixar arquivos importantes sem ler, o app pede que ele continue, dentro desse mesmo limite. Se ainda faltar algo, o veredito é "Análise incompleta". Nesse caso, o botão "Continuar a leitura" lê só o que faltou, com até mais US$ 1,50 e a sua confirmação. Relatórios de versões anteriores não têm esse botão: reavalie. O teste prático tem limite de US$ 4,50 e só começa quando você pede.

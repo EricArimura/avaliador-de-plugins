@@ -1,0 +1,274 @@
+{
+  "criadoEm": "2026-12-25T01:43:30.301Z",
+  "origem": {
+    "dono": "makenotion",
+    "repo": "claude-code-notion-plugin",
+    "commit": "9847f2aa1a15f25df35ed1fb7b4557dbb60cd651",
+    "catalogo": true
+  },
+  "item": {
+    "tipo": "plugin",
+    "nome": "Notion"
+  },
+  "veredito": {
+    "veredito": "Não testado na prática",
+    "regra": "O teste prático não foi feito. A nota vem só da auditoria.",
+    "origemNota": "auditoria",
+    "aviso": "São só 2 rodadas de cada; pode variar.",
+    "nota": 3
+  },
+  "scan": {
+    "pontuacao": 20,
+    "severidade": "LOW",
+    "recomendacao": "CAUTION",
+    "total": 4,
+    "cortados": 0
+  },
+  "verificacoes": {
+    "achados": [],
+    "achadosCortados": 0
+  },
+  "auditoria": {
+    "o_que_e": "Plugin da Notion Labs com um servidor MCP remoto, 10 comandos e 4 skills de documentação.",
+    "o_que_faz": "Busca e cria páginas, tarefas e linhas de bancos no Notion. Também guia a criação de atas, pesquisas, FAQs e planos de implementação.",
+    "finalidade": "Trabalhar com o Notion direto do Claude Code.",
+    "para_quem": "Pessoas e equipes que usam o Notion e programam com o Claude Code.",
+    "custo_externo": "Plugin grátis. Exige conta Notion, que tem plano gratuito, e consome o uso normal do Claude.",
+    "licenca": "MIT (declarada em plugin.json)",
+    "veredito_seguranca": "Seguro com ressalvas",
+    "justificativa_veredito": "O risco é o Claude alterar páginas e criar tarefas no seu Notion. Com revisão antes das ações, o uso é aceitável.",
+    "roda_no_computador": [
+      "Nenhum script ou gancho (hook) próprio.",
+      "Os comandos build e plan pedem ao Claude para esperar resposta com sleep no Bash e sub-agente.",
+      "O comando build pode editar código do projeto aberto."
+    ],
+    "sai_pela_rede": [
+      "Conexão com https://mcp.notion.com/mcp, o servidor oficial da Notion.",
+      "Conteúdo das páginas e das conversas que você pedir para salvar vai para o Notion.",
+      "Os dados das reuniões e das conversas salvas vão para o Notion. Comentários podem notificar outras pessoas.",
+      "Resultados de apps conectados ao Notion (Slack, Drive, GitHub, Jira) podem ser copiados para páginas novas."
+    ],
+    "le_e_escreve": [
+      "Lê e escreve páginas, bancos e comentários no seu Notion.",
+      "O comando build pode alterar arquivos de código do projeto.",
+      "Não grava na pasta .claude.",
+      "As skills de reunião e captura criam páginas, comentários e bancos de dados no Notion.",
+      "Elas também podem editar páginas existentes, como índices e wikis.",
+      "Edita páginas de especificação existentes para inserir links do plano.",
+      "Cria tarefas em bancos de dados de tarefas e comentários de progresso.",
+      "Edita a página da especificação para incluir links do plano e das tarefas.",
+      "Cria e atualiza tarefas com status, prioridade, responsável e prazo no Notion."
+    ],
+    "contas_e_chaves": [
+      "Conta no Notion, com login por autorização (OAuth) no servidor MCP."
+    ],
+    "configuracao_segura": [
+      "Autorize o Notion dando acesso só às páginas necessárias.",
+      "Mantenha a confirmação manual das ações no Claude Code.",
+      "Use /notion:tasks:build só em tarefas escritas por você ou por gente de confiança."
+    ],
+    "arquivos_nao_lidos": [],
+    "achados": [
+      {
+        "nivel": "atencao",
+        "arquivo": ".mcp.json",
+        "o_que_faz": "Conecta o Claude ao servidor remoto da Notion, com acesso de leitura e escrita ao seu espaço.",
+        "por_que_importa": "O Claude pode alterar ou criar páginas no seu Notion. Seu conteúdo passa por esse serviço externo.",
+        "como_reduzir": "Dê acesso só às páginas necessárias na autorização e revise as ações antes de aprovar.",
+        "linha": 3
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "commands/tasks/build.md",
+        "o_que_faz": "Faz o Claude executar uma tarefa sozinho a partir de uma página do Notion, mudar código e esperar respostas lendo comentários.",
+        "por_que_importa": "O texto da página do Notion vira instrução para o Claude. Se outra pessoa editar a página, ela pode influenciar o que é feito no seu código.",
+        "como_reduzir": "Use só com páginas de confiança e mantenha a aprovação manual de ações no Claude Code.",
+        "linha": 8
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "commands/create-page.md",
+        "o_que_faz": "Cita um servidor chamado notionApi, mas o servidor se chama notion no .mcp.json.",
+        "por_que_importa": "É só um nome inconsistente. Pode confundir, mas o Claude deve achar as ferramentas mesmo assim.",
+        "como_reduzir": "",
+        "linha": 8
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/knowledge-capture/examples/conversation-to-faq.md",
+        "o_que_faz": "Texto de exemplo de FAQ que contém comandos como sudo iptables e sudo systemctl.",
+        "por_que_importa": "É conteúdo de exemplo para salvar no Notion. Nada é executado.",
+        "como_reduzir": "",
+        "linha": 93
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/knowledge-capture/examples/conversation-to-faq.md",
+        "o_que_faz": "Texto de exemplo com comandos como kill -9, chmod e ALTER SYSTEM, para salvar como FAQ no Notion.",
+        "por_que_importa": "É só conteúdo de exemplo. Nada é executado pelo plugin.",
+        "como_reduzir": "",
+        "linha": 16
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/meeting-intelligence/SKILL.md",
+        "o_que_faz": "Faz o Claude buscar páginas no Notion e criar dois documentos: pré-leitura interna e agenda para todos.",
+        "por_que_importa": "Dados internos do Notion podem ser copiados para a agenda, que é feita para ser compartilhada com pessoas de fora.",
+        "como_reduzir": "Revise a agenda antes de compartilhar. Confira se ela não tem dados internos.",
+        "linha": 12
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/meeting-intelligence/examples/sprint-planning.md",
+        "o_que_faz": "Exemplo que faz consulta aos bancos de dados do Notion e cria comentários que citam pessoas.",
+        "por_que_importa": "Isso faz o Claude ler e escrever no Notion. Ocorre só dentro do Notion e depende das suas permissões.",
+        "como_reduzir": "",
+        "linha": 38
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "skills/notion/research-documentation/reference/advanced-search.md",
+        "o_que_faz": "Avisa que a busca do Notion também traz resultados de Slack, Google Drive, GitHub e Jira, se estiverem conectados.",
+        "por_que_importa": "Dados de outros serviços podem ser lidos e copiados para novas páginas do Notion, e talvez compartilhados.",
+        "como_reduzir": "Desconecte apps que não precisa no Notion. Revise os relatórios antes de compartilhar.",
+        "linha": 207
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/spec-to-implementation/examples/api-feature.md",
+        "o_que_faz": "Mostra o Claude editando a página original da especificação para inserir um link para o plano.",
+        "por_que_importa": "Páginas existentes são alteradas, não só criadas. Isso vale também para o exemplo de criar 20 tarefas no banco de dados.",
+        "como_reduzir": "Peça para o Claude confirmar antes de editar páginas existentes ou criar muitas tarefas.",
+        "linha": 389
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/spec-to-implementation/reference/progress-tracking.md",
+        "o_que_faz": "Orienta avisar pessoas por comentário ao mudar o estado de tarefas e escalar bloqueios.",
+        "por_que_importa": "Comentários podem gerar notificações para colegas.",
+        "como_reduzir": "Confira os comentários antes de enviar.",
+        "linha": 291
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/research-documentation/SKILL.md",
+        "o_que_faz": "Cria páginas de pesquisa novas no Notion, sozinhas ou dentro de uma página, banco ou teamspace indicado.",
+        "por_que_importa": "Conteúdo de várias páginas é reunido em um único documento, que pode ter mais pessoas com acesso.",
+        "como_reduzir": "Indique um local privado e confira as permissões da página criada.",
+        "linha": 71
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/spec-to-implementation/SKILL.md",
+        "o_que_faz": "Orienta o Claude a comparar a especificação com o plano, criar e mudar tarefas e avisar pessoas por comentário.",
+        "por_que_importa": "Mudanças na página da especificação podem gerar novas tarefas e notificações para colegas sem você pedir.",
+        "como_reduzir": "Peça para o Claude mostrar as mudanças antes de criar tarefas ou comentários.",
+        "linha": 175
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/spec-to-implementation/SKILL.md",
+        "o_que_faz": "Pede para editar a página da especificação e incluir uma seção com links para o plano e as tarefas.",
+        "por_que_importa": "Uma página existente é alterada, não só criada.",
+        "como_reduzir": "Peça confirmação antes de editar páginas existentes.",
+        "linha": 166
+      },
+      {
+        "nivel": "informativo",
+        "arquivo": "skills/notion/spec-to-implementation/reference/task-creation.md",
+        "o_que_faz": "Cria tarefas no banco de dados do Notion, com status, prioridade, responsável e prazo.",
+        "por_que_importa": "Muitas tarefas podem ser criadas de uma vez e atribuídas a pessoas.",
+        "como_reduzir": "Revise a lista de tarefas antes de autorizar a criação.",
+        "linha": 93
+      }
+    ],
+    "avaliacao_skillspector": [
+      {
+        "regra": "PE2",
+        "arquivo": "skills/notion/knowledge-capture/examples/conversation-to-faq.md (linha 93)",
+        "avaliacao": "falso positivo provável",
+        "motivo": "O sudo aparece só dentro de um texto de FAQ de exemplo, como dica de solução de problemas. Não é comando do plugin."
+      },
+      {
+        "regra": "PE2",
+        "arquivo": "skills/notion/knowledge-capture/examples/conversation-to-faq.md (linha 93, repetido)",
+        "avaliacao": "falso positivo provável",
+        "motivo": "É o mesmo trecho de exemplo, achado duas vezes."
+      },
+      {
+        "regra": "PE2",
+        "arquivo": "skills/notion/knowledge-capture/examples/conversation-to-faq.md (linha 112)",
+        "avaliacao": "falso positivo provável",
+        "motivo": "O sudo chown aparece só em texto de exemplo de FAQ."
+      },
+      {
+        "regra": "EA2",
+        "arquivo": "skills/notion/knowledge-capture/examples/how-to-guide.md (linha 104)",
+        "avaliacao": "falso positivo provável",
+        "motivo": "A linha fala em rollback automático dentro de um guia de exemplo de deploy. Não é uma ação do plugin."
+      }
+    ],
+    "custo_auditoria": 0.7069012000000001
+  },
+  "teste": null,
+  "resumo": {
+    "frase": "Plugin oficial da Notion que conecta o Claude ao seu espaço do Notion para buscar, criar páginas e tarefas, com modelos de documentação.",
+    "significado": "O app leu os arquivos, mas não viu o item funcionando. Decida com cuidado.",
+    "riscos": [
+      {
+        "nivel": "alerta",
+        "texto": "O Claude poderá ler e alterar suas páginas e bancos de dados do Notion após você autorizar o acesso."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "Os comandos de tarefas fazem o Claude trabalhar sozinho, mudar código e ficar esperando respostas no Notion."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "A skill de reuniões pode copiar dados internos do Notion para agendas que serão compartilhadas com pessoas de fora."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "As skills de captura criam várias páginas no Notion e podem editar páginas de índice existentes."
+      }
+    ],
+    "maisAtencao": 0,
+    "contas": [
+      "Conta no Notion, com login por autorização (OAuth) no servidor MCP."
+    ],
+    "secoes": {
+      "oQueE": [
+        "Trabalhar com o Notion direto do Claude Code.",
+        "Para quem: Pessoas e equipes que usam o Notion e programam com o Claude Code."
+      ],
+      "antes": [
+        "No computador: Nenhum script ou gancho (hook) próprio. (e mais 2 itens)",
+        "Na internet: Conexão com https://mcp.notion.com/mcp, o servidor oficial da Notion. (e mais 3 itens)"
+      ],
+      "seguranca": [
+        "Auditoria da IA: Seguro com ressalvas.",
+        "Nenhum risco crítico ou grave e 3 pontos de atenção."
+      ],
+      "teste": [
+        "O app leu os arquivos, mas não fez o teste prático.",
+        "Motivo: Este item traz programas ou se liga a um servidor externo."
+      ],
+      "numeros": [
+        "A auditoria usou US$ 0,71. Sem teste prático, não há comparação."
+      ],
+      "notas": [
+        "Não testado na prática, nota 3 de 5.",
+        "O teste prático não foi feito."
+      ],
+      "limites": [
+        "Os arquivos importantes foram lidos, mas a análise pode errar.",
+        "O resultado vale só para a versão analisada."
+      ]
+    }
+  },
+  "bloqueios": [
+    "Este item traz programas ou se liga a um servidor externo. Ele só poderia ser testado em um ambiente isolado (uma máquina separada, sem acesso aos seus arquivos), e o app ainda não tem isso.",
+    "Ele exige conta ou chave, e o app não usa contas nem chaves.",
+    "Não dá para testar aqui: Precisa de conta no Notion e de login no serviço externo (servidor MCP remoto)."
+  ]
+}

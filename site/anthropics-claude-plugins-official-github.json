@@ -1,0 +1,1486 @@
+{
+  "criadoEm": "2026-12-25T00:34:08.620Z",
+  "origem": {
+    "dono": "anthropics",
+    "repo": "claude-plugins-official",
+    "commit": "c9308d8f85c0dd11919e9c9620743e5246980241",
+    "catalogo": true
+  },
+  "item": {
+    "tipo": "plugin",
+    "nome": "github"
+  },
+  "veredito": {
+    "veredito": "Não testado na prática",
+    "regra": "O teste prático não foi feito. A nota vem só da auditoria.",
+    "origemNota": "auditoria",
+    "aviso": "São só 2 rodadas de cada; pode variar.",
+    "nota": 3
+  },
+  "scan": {
+    "pontuacao": 5,
+    "severidade": "LOW",
+    "recomendacao": "SAFE",
+    "total": 1,
+    "cortados": 0
+  },
+  "verificacoes": {
+    "achados": [
+      {
+        "nivel": "atencao",
+        "arquivo": "external_plugins/discord/README.md",
+        "explicacao": "Mostra um comando que baixa e executa. Confira antes de copiar.",
+        "linha": 9,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "external_plugins/telegram/README.md",
+        "explicacao": "Mostra um comando que baixa e executa. Confira antes de copiar.",
+        "linha": 9,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 281,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 282,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 315,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 316,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 404,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-code-setup/skills/claude-automation-recommender/references/skills-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 405,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-for-manufacturing/shared/replies.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 119,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/agents/patch-verifier.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 31,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/attack-surface-analysis/pipeline.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 18,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/jobs/scan-changes.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 83,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/jobs/scan-changes.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 84,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/jobs/scan-changes.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 95,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/jobs/scan-codebase.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 104,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/jobs/suggest-patches.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 83,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/jobs/suggest-patches.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 121,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 17,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 62,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/claude-security/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 63,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/claude-security/skills/threat-model/SKILL.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 160,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/assets/vendor/",
+        "explicacao": "Pasta com programas de terceiros já incluídos. É muito código para revisar.",
+        "linha": 0,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/commands/modernize-verify.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 15,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/README.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 133,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/README.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 135,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/README.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 182,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/tests/verification.test.ts",
+        "explicacao": "Tem caracteres invisíveis ou que invertem o texto. Podem esconder instruções.",
+        "linha": 73,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/tests/verification.test.ts",
+        "explicacao": "Tem caracteres invisíveis ou que invertem o texto. Podem esconder instruções.",
+        "linha": 93,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/code-modernization/tests/verification.test.ts",
+        "explicacao": "Tem caracteres invisíveis ou que invertem o texto. Podem esconder instruções.",
+        "linha": 99,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit-push-pr.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 8,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit-push-pr.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 9,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit-push-pr.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 10,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 8,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 9,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 10,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/commit-commands/commands/commit.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 11,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/cwc-makers/commands/maker-setup.md",
+        "explicacao": "Baixa um arquivo e executa em seguida.",
+        "linha": 12,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/cwc-makers/skills/m5-onboard/SKILL.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 133,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/cwc-makers/skills/m5-onboard/SKILL.md",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 138,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/hookify/README.md",
+        "explicacao": "Manda executar um programa imediatamente, antes de qualquer conversa.",
+        "linha": 26,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/learning-output-style/hooks-handlers/session-start.sh",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 10,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/math-proof/skills/siege/SKILL.md",
+        "explicacao": "Manda executar um programa sem perguntar ou sem avisar a pessoa.",
+        "linha": 120,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/mcp-server-dev/skills/build-mcp-app/SKILL.md",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 356,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/mcp-server-dev/skills/build-mcp-server/references/deploy-cloudflare-workers.md",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 94,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/mcp-server-dev/skills/build-mcp-server/references/deploy-cloudflare-workers.md",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 95,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/mcp-server-dev/skills/build-mcp-server/references/remote-http-scaffold.md",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 171,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/mcp-server-dev/skills/build-mcp-server/references/remote-http-scaffold.md",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 174,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 35,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 68,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 71,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 74,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 144,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 147,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 150,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 153,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 186,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 188,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 307,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 359,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 361,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 363,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 369,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 371,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 408,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 411,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 412,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 413,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 414,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 417,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 418,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 441,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 471,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 477,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 496,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 508,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 509,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 517,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 520,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 526,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 532,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/plugin-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 541,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 100,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 175,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 177,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 179,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 181,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 212,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 431,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/examples/simple-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 488,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/README.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 127,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/README.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 200,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/README.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 201,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 25,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 28,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 36,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 78,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 79,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 115,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 143,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 144,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 154,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 531,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 560,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 564,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 570,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 589,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 593,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 597,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 656,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 657,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 659,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/advanced-workflows.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 700,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/documentation-patterns.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 129,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/documentation-patterns.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 159,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/documentation-patterns.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 168,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/documentation-patterns.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 205,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/documentation-patterns.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 363,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/frontmatter-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 356,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/frontmatter-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 380,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/frontmatter-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 405,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/interactive-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 637,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/interactive-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 638,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/interactive-commands.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 639,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/marketplace-considerations.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 52,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 97,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 104,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 119,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 157,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 159,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 182,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 201,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 237,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 238,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 277,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 278,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 279,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 302,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 323,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 423,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 451,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 474,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 494,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 513,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 514,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 515,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 531,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 534,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 535,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 536,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/plugin-features-reference.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 551,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 264,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 265,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 284,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 489,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 490,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 491,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 494,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 495,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/references/testing-strategies.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 496,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 471,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 492,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 525,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 581,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 591,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 679,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 680,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 681,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 778,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 811,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 828,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 848,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 849,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/plugin-dev/skills/command-development/SKILL.md",
+        "explicacao": "Comando que o Claude roda sozinho assim que carrega a instrução, antes de você ver.",
+        "linha": 863,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_crypto_config_patterns.py",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 25,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_crypto_config_patterns.py",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 107,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_crypto_config_patterns.py",
+        "explicacao": "Baixa algo da internet e já executa, sem chance de conferir o que veio.",
+        "linha": 131,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_crypto_config_patterns.py",
+        "explicacao": "Baixa um arquivo e executa em seguida.",
+        "linha": 151,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_crypto_config_patterns.py",
+        "explicacao": "Baixa um arquivo e executa em seguida.",
+        "linha": 215,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_diff_parsing.py",
+        "explicacao": "Monta um texto e executa como programa, o que esconde o que realmente roda.",
+        "linha": 67,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_notebook_edit_patterns.py",
+        "explicacao": "Tem caracteres invisíveis ou que invertem o texto. Podem esconder instruções.",
+        "linha": 146,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_pattern_false_positives.py",
+        "explicacao": "Monta um texto e executa como programa, o que esconde o que realmente roda.",
+        "linha": 78,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_pattern_false_positives.py",
+        "explicacao": "Monta um texto e executa como programa, o que esconde o que realmente roda.",
+        "linha": 82,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_untracked_cap.py",
+        "explicacao": "Monta um texto e executa como programa, o que esconde o que realmente roda.",
+        "linha": 53,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/security-guidance/tests/test_untracked_cap.py",
+        "explicacao": "Monta um texto e executa como programa, o que esconde o que realmente roda.",
+        "linha": 54,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/duck-pond/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/falling-sand/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/field-lines/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/garden-beetles/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/koi-pond/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/ripple-tank/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/sea-sparkle/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/semicolony/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      },
+      {
+        "nivel": "atencao",
+        "arquivo": "plugins/theme-examples/hooks/scenes/star-chart/still.ts",
+        "explicacao": "Linha enorme (arquivo compactado em uma linha). Não dá para revisar.",
+        "linha": 4,
+        "dentroDoItem": false
+      }
+    ],
+    "achadosCortados": 0
+  },
+  "auditoria": {
+    "o_que_e": "Plugin com apenas dois arquivos de configuração. Ele aponta para o servidor MCP remoto do GitHub.",
+    "o_que_faz": "Conecta o Claude ao servidor https://api.githubcopilot.com/mcp/ usando um token pessoal. Assim o Claude usa ferramentas do GitHub.",
+    "finalidade": "Gerenciar repositórios, issues, pull requests e buscas no GitHub sem sair do Claude Code.",
+    "para_quem": "Pessoas que desenvolvem software e usam GitHub.",
+    "custo_externo": "Sem custo próprio do plugin. O uso depende do plano da sua conta GitHub.",
+    "licenca": "Não informada nos arquivos analisados.",
+    "veredito_seguranca": "Seguro com ressalvas",
+    "justificativa_veredito": "O plugin só contém configuração apontando para o servidor oficial do GitHub, sem scripts nem instruções ocultas. A ressalva é o token, que dá poder real sobre seus repositórios.",
+    "roda_no_computador": [
+      "Nada roda localmente; só há configuração de um servidor MCP remoto."
+    ],
+    "sai_pela_rede": [
+      "https://api.githubcopilot.com/mcp/ recebe os pedidos e o token do GitHub."
+    ],
+    "le_e_escreve": [
+      "Não lê nem escreve arquivos locais.",
+      "No GitHub, pode ler e alterar repositórios, issues e pull requests, conforme as permissões do token."
+    ],
+    "contas_e_chaves": [
+      "Conta no GitHub.",
+      "Variável GITHUB_PERSONAL_ACCESS_TOKEN com um token pessoal."
+    ],
+    "configuracao_segura": [
+      "Use um token de acesso detalhado, limitado a poucos repositórios.",
+      "Dê só as permissões necessárias e defina data de expiração.",
+      "Guarde o token em variável de ambiente, nunca em arquivos de código."
+    ],
+    "arquivos_nao_lidos": [],
+    "achados": [
+      {
+        "nivel": "informativo",
+        "arquivo": ".mcp.json",
+        "o_que_faz": "Envia as requisições e o token para o endereço oficial api.githubcopilot.com.",
+        "por_que_importa": "É o funcionamento esperado do plugin, não vazamento escondido. O token dá acesso ao que você permitir.",
+        "como_reduzir": "Crie um token com permissões mínimas, só para os repositórios necessários, e com prazo de validade.",
+        "linha": 4
+      }
+    ],
+    "avaliacao_skillspector": [
+      {
+        "regra": "E1",
+        "arquivo": ".mcp.json",
+        "avaliacao": "falso positivo provável",
+        "motivo": "A URL é o servidor MCP oficial do GitHub, e o envio de dados é a função declarada do plugin."
+      }
+    ],
+    "custo_auditoria": 0.0537368
+  },
+  "teste": null,
+  "resumo": {
+    "frase": "Plugin que conecta o Claude Code ao servidor MCP oficial do GitHub para gerenciar repositórios, issues e pull requests.",
+    "significado": "O app leu os arquivos, mas não viu o item funcionando. Decida com cuidado.",
+    "riscos": [
+      {
+        "nivel": "alerta",
+        "texto": "O token do GitHub dá ao Claude acesso aos seus repositórios; ele pode criar ou alterar issues e pull requests."
+      },
+      {
+        "nivel": "alerta",
+        "texto": "Seus dados de código e issues passam pelo servidor do GitHub Copilot."
+      }
+    ],
+    "maisAtencao": 0,
+    "contas": [
+      "Conta no GitHub.",
+      "Variável GITHUB_PERSONAL_ACCESS_TOKEN com um token pessoal."
+    ],
+    "secoes": {
+      "oQueE": [
+        "Gerenciar repositórios, issues, pull requests e buscas no GitHub sem sair do Claude Code.",
+        "Para quem: Pessoas que desenvolvem software e usam GitHub."
+      ],
+      "antes": [
+        "No computador: Nada roda localmente; só há configuração de um servidor MCP remoto.",
+        "Na internet: https://api.githubcopilot.com/mcp/ recebe os pedidos e o token do GitHub."
+      ],
+      "seguranca": [
+        "Auditoria da IA: Seguro com ressalvas.",
+        "Nenhum risco crítico ou grave e nenhum ponto de atenção."
+      ],
+      "teste": [
+        "O app leu os arquivos, mas não fez o teste prático.",
+        "Motivo: Este item traz programas ou se liga a um servidor externo."
+      ],
+      "numeros": [
+        "A auditoria usou US$ 0,05. Sem teste prático, não há comparação."
+      ],
+      "notas": [
+        "Não testado na prática, nota 3 de 5.",
+        "O teste prático não foi feito."
+      ],
+      "limites": [
+        "Os arquivos importantes foram lidos, mas a análise pode errar.",
+        "O resultado vale só para a versão analisada."
+      ]
+    }
+  },
+  "bloqueios": [
+    "Este item traz programas ou se liga a um servidor externo. Ele só poderia ser testado em um ambiente isolado (uma máquina separada, sem acesso aos seus arquivos), e o app ainda não tem isso.",
+    "Ele exige conta ou chave, e o app não usa contas nem chaves.",
+    "Não dá para testar aqui: Precisa de conta no GitHub, de um token pessoal e de um serviço externo."
+  ]
+}
